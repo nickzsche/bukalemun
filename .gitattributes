@@ -1,0 +1,6 @@
+# Build inputs and published text must be identical on every checkout.
+*.css text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.json text eol=lf
