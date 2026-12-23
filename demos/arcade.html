@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bukalemun — Arcade demo</title>
-<meta name="description" content="A game launcher built from Bukalemun components — leaderboards, meters, loadout tree and key-cap controls.">
+<title>Bukalemun — Arcade cabinet demo</title>
+<meta name="description" content="A playful interactive arcade cabinet & HUD built from Bukalemun tokens — playable reflex mini-game, cartridge selector, live score HUD, leaderboard, loadout tree and achievements.">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
 <!-- The shipping shape: the framework, then one skin. demo.js pulls the
      other forty-nine in after load, so switching stays instant without
@@ -16,132 +16,315 @@
 <script src="./demo.js"></script>
 <script src="../dist/bukalemun.min.js" defer></script>
 <style>
-  .arc-cover { aspect-ratio: 3 / 4; background-image: var(--cover); }
-  .arc-1 { --cover: linear-gradient(160deg, var(--bk-primary), var(--bk-bg-muted)); }
-  .arc-2 { --cover: linear-gradient(20deg, var(--bk-secondary), var(--bk-bg-muted)); }
-  .arc-3 { --cover: linear-gradient(200deg, var(--bk-bg-muted), var(--bk-primary)); }
-  .arc-4 { --cover: linear-gradient(300deg, var(--bk-secondary), var(--bk-primary)); }
+  /* Arcade Top Telemetry HUD Bar */
+  .arc-hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bk-space-4);
+    padding: var(--bk-space-3) var(--bk-space-5);
+    border-block-end: var(--bk-border-width-strong) var(--bk-border-style) var(--bk-border-strong);
+    background: var(--bk-surface);
+    font-family: var(--bk-font-mono);
+  }
+  .arc-hud-brand {
+    font-weight: var(--bk-weight-bold);
+    letter-spacing: var(--bk-tracking-wider);
+    color: var(--bk-primary);
+    text-decoration: none;
+    font-size: var(--bk-text-md);
+  }
+  .arc-hud-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bk-space-4);
+    font-size: var(--bk-text-xs);
+  }
+  .arc-hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--bk-space-2);
+    padding: var(--bk-space-1) var(--bk-space-3);
+    border: var(--bk-border-width) var(--bk-border-style) var(--bk-border-strong);
+    border-radius: var(--bk-radius-field);
+    background: var(--bk-bg-subtle);
+  }
+
+  .arc-wrap {
+    max-inline-size: var(--bk-container-xl);
+    margin-inline: auto;
+    padding: var(--bk-space-5) var(--bk-space-5) var(--bk-space-16);
+    display: grid;
+    gap: var(--bk-space-5);
+  }
+
+  /* Bezel-Framed Interactive Cabinet Stage */
+  .arc-cabinet {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(17rem, 0.85fr);
+    gap: var(--bk-space-5);
+    padding: var(--bk-space-5);
+    border: var(--bk-border-width-strong) var(--bk-border-style) var(--bk-border-strong);
+    border-radius: var(--bk-radius-card);
+    background: var(--bk-surface);
+    box-shadow: var(--bk-shadow-lg);
+  }
+  .arc-screen {
+    position: relative;
+    min-block-size: 19rem;
+    border-radius: var(--bk-radius-md);
+    border: var(--bk-border-width-strong) var(--bk-border-style) var(--bk-primary);
+    background: radial-gradient(circle at 50% 45%, var(--bk-primary-soft), var(--bk-bg));
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: var(--bk-space-4);
+  }
+  .arc-screen-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--bk-font-mono);
+    font-size: var(--bk-text-xs);
+    z-index: 2;
+  }
+  .arc-arena {
+    position: relative;
+    flex: 1;
+    min-block-size: 12.5rem;
+    display: grid;
+    place-items: center;
+  }
+  .arc-target {
+    position: absolute;
+    inline-size: 3.4rem;
+    block-size: 3.4rem;
+    border-radius: var(--bk-radius-md);
+    border: var(--bk-border-width-strong) var(--bk-border-style) var(--bk-on-primary);
+    background: var(--bk-primary);
+    color: var(--bk-on-primary);
+    font-family: var(--bk-font-mono);
+    font-weight: var(--bk-weight-bold);
+    font-size: var(--bk-text-md);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    box-shadow: var(--bk-shadow-md);
+    transition: transform 80ms ease;
+  }
+  .arc-target:active { transform: scale(0.9); }
+  .arc-target[hidden] { display: none; }
+
+  .arc-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--bk-space-4);
+  }
+  .arc-meter-row {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr 3rem;
+    align-items: center;
+    gap: var(--bk-space-2);
+    font-family: var(--bk-font-mono);
+    font-size: var(--bk-text-xs);
+  }
+
+  /* Selectable Cartridge Rack */
+  .arc-rack {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--bk-space-3);
+  }
+  .arc-cart {
+    display: grid;
+    gap: var(--bk-space-2);
+    padding: var(--bk-space-3);
+    border-radius: var(--bk-radius-md);
+    border: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    background: var(--bk-surface);
+    color: var(--bk-text);
+    text-align: start;
+    cursor: pointer;
+    transition: var(--bk-transition);
+  }
+  .arc-cart:hover { border-color: var(--bk-border-strong); }
+  .arc-cart.is-loaded {
+    border-color: var(--bk-primary);
+    background: var(--bk-primary-soft);
+    box-shadow: var(--bk-shadow-sm);
+  }
+  .arc-cart-art {
+    block-size: 3.5rem;
+    border-radius: var(--bk-radius-sm);
+    display: flex;
+    align-items: flex-end;
+    padding: var(--bk-space-2);
+    font-family: var(--bk-font-mono);
+    font-size: var(--bk-text-2xs);
+    font-weight: var(--bk-weight-bold);
+    color: var(--bk-on-primary);
+  }
+
+  .arc-lower {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--bk-space-5);
+    align-items: start;
+  }
   .arc-keys { display: grid; grid-template-columns: repeat(3, 2.6rem); gap: var(--bk-space-1); justify-content: center; }
   .arc-keys .bk-kbd { display: grid; place-items: center; block-size: 2.6rem; }
   .arc-key-up { grid-column: 2; }
+
+  @media (max-width: 62rem) {
+    .arc-cabinet, .arc-lower { grid-template-columns: 1fr; }
+    .arc-rack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 </style>
 </head>
 <body>
 
-<nav class="bk-navbar bk-navbar-sticky">
-  <a class="bk-navbar-brand" href="./index.html">◈ PIXEL&nbsp;CABINET</a>
-  <div class="bk-navbar-nav">
-    <a class="bk-nav-link bk-is-active" href="#">Library</a>
-    <a class="bk-nav-link" href="#">Store</a>
-    <a class="bk-nav-link" href="#">Friends</a>
+<header class="arc-hud">
+  <a class="arc-hud-brand" href="./index.html">◈ PIXEL CABINET // 01</a>
+  <div class="arc-hud-stats">
+    <span class="arc-hud-pill">CREDITS <strong id="hud-coins">2,480</strong></span>
+    <span class="arc-hud-pill">HIGH <strong id="hud-high">184,220</strong></span>
+    <span class="arc-hud-pill">LVL <strong>34</strong></span>
+    <button class="bk-btn bk-btn-xs bk-btn-outline" type="button" data-bk-open="#controls">Controls</button>
   </div>
-  <div class="bk-navbar-end">
-    <span class="bk-badge bk-badge-warning">◆ 2,480</span>
-    <span class="bk-avatar bk-avatar-sm bk-avatar-square bk-avatar-status bk-status-online">ŞH</span>
-  </div>
-</nav>
+</header>
 
-<main class="bk-container" style="padding-block: var(--bk-space-6);">
+<main class="arc-wrap">
 
-  <section class="bk-hero bk-hero-start bk-hero-panel" style="margin-block-end: var(--bk-space-6);">
-      <p class="bk-eyebrow">Continue playing</p>
-      <h1 class="bk-hero-title">CHAMELEON QUEST II</h1>
-      <p class="bk-hero-sub">Fifty worlds. One lizard. The palette changes every time you blink.</p>
-      <div class="bk-cluster bk-gap-4" style="margin-block: var(--bk-space-4);">
-        <span class="bk-cluster bk-gap-2"><span class="bk-subtle bk-text-sm">HP</span><span class="bk-meter" style="inline-size: 9rem;"><span class="bk-meter-bar" style="inline-size: 72%"></span></span></span>
-        <span class="bk-cluster bk-gap-2"><span class="bk-subtle bk-text-sm">MP</span><span class="bk-meter" style="inline-size: 9rem;"><span class="bk-meter-bar" style="inline-size: 45%"></span></span></span>
-        <span class="bk-cluster bk-gap-2"><span class="bk-subtle bk-text-sm">XP</span><span class="bk-meter bk-meter-segments" style="inline-size: 9rem;"><span class="bk-meter-bar" style="inline-size: 88%"></span></span></span>
+  <section class="arc-cabinet" aria-label="Interactive arcade cabinet">
+    <div class="arc-screen">
+      <div class="arc-screen-top">
+        <span>SCORE <strong id="game-score">000000</strong></span>
+        <span class="bk-badge bk-badge-primary bk-badge-sm" id="game-combo">COMBO ×1</span>
+        <span>TIME <strong id="game-time">15s</strong></span>
       </div>
-      <div class="bk-hero-actions">
-        <button class="bk-btn bk-btn-xl bk-btn-primary" type="button">▶ Resume — World 34</button>
-        <button class="bk-btn bk-btn-xl bk-btn-outline" type="button" data-bk-open="#controls">Controls</button>
+
+      <div class="arc-arena" id="game-arena">
+        <div id="game-prompt" style="text-align: center; display: grid; gap: var(--bk-space-3); justify-items: center;">
+          <span class="bk-eyebrow" id="cab-world">World 34 · Ready Player One</span>
+          <h1 style="margin: 0; font-size: clamp(1.6rem, 3vw, 2.4rem);" id="cab-title">CHAMELEON BLITZ</h1>
+          <p class="bk-subtle bk-text-sm" style="margin: 0; max-inline-size: 36ch;" id="cab-desc">Hit the shifting token targets before the 15-second timer hits zero. Each hit shifts combo multiplier.</p>
+          <button class="bk-btn bk-btn-primary bk-btn-lg" type="button" id="game-start">▶ INSERT COIN / PLAY</button>
+        </div>
+        <button class="arc-target" id="game-target" type="button" hidden aria-label="Hit target">◈</button>
+      </div>
+
+      <div class="arc-screen-top" style="color: var(--bk-text-muted);">
+        <span>SHIFT + → SHIFTS WORLD PALETTE</span>
+        <span id="game-status">STANDBY</span>
+      </div>
+    </div>
+
+    <div class="arc-panel">
+      <div>
+        <span class="bk-eyebrow">Active Telemetry</span>
+        <h2 style="margin: var(--bk-space-1) 0 0; font-size: var(--bk-text-lg);">Player Vitals</h2>
+      </div>
+
+      <div style="display: grid; gap: var(--bk-space-3);">
+        <div class="arc-meter-row"><span>HP</span><span class="bk-meter"><span class="bk-meter-bar" style="inline-size: 84%;"></span></span><span>84%</span></div>
+        <div class="arc-meter-row"><span>MP</span><span class="bk-meter"><span class="bk-meter-bar" style="inline-size: 56%;"></span></span><span>56%</span></div>
+        <div class="arc-meter-row"><span>XP</span><span class="bk-meter bk-meter-segments"><span class="bk-meter-bar" id="xp-bar" style="inline-size: 78%;"></span></span><span id="xp-lbl">78%</span></div>
+      </div>
+
+      <div>
+        <span class="bk-label" style="display: block; margin-block-end: var(--bk-space-2);">Difficulty</span>
+        <div class="bk-segmented bk-segmented-sm" role="group" aria-label="Difficulty" id="arc-diff">
+          <button class="bk-segmented-item" type="button" data-speed="1200" aria-pressed="false">Chill</button>
+          <button class="bk-segmented-item bk-is-active" type="button" data-speed="850" aria-pressed="true">Arcade</button>
+          <button class="bk-segmented-item" type="button" data-speed="550" aria-pressed="false">Turbo</button>
+        </div>
+      </div>
+
+      <div style="margin-block-start: auto; display: flex; gap: var(--bk-space-2);">
+        <button class="bk-btn bk-btn-sm bk-btn-outline" type="button" onclick="bk.theme.random()" style="flex: 1;">Warp Palette ⁂</button>
+        <button class="bk-btn bk-btn-sm bk-btn-ghost" type="button" data-bk-open="#controls">Keybinds</button>
+      </div>
     </div>
   </section>
 
-  <div class="bk-grid bk-cols-3 bk-gap-5">
+  <section aria-label="Game cartridges">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-block-end: var(--bk-space-3);">
+      <h2 style="margin: 0; font-size: var(--bk-text-md);">Select Cartridge</h2>
+      <span class="bk-subtle bk-text-xs">Click any cartridge to load into cabinet</span>
+    </div>
+    <div class="arc-rack" id="arc-rack">
+      <button class="arc-cart is-loaded" type="button" data-cart="0">
+        <span class="arc-cart-art" style="background: linear-gradient(135deg, var(--bk-primary), var(--bk-secondary));">ROM-01</span>
+        <strong>Chameleon Blitz</strong>
+        <span class="bk-subtle bk-text-xs">34 h played · Reflex</span>
+      </button>
+      <button class="arc-cart" type="button" data-cart="1">
+        <span class="arc-cart-art" style="background: linear-gradient(135deg, var(--bk-secondary), var(--bk-primary));">ROM-02</span>
+        <strong>Neon Alley</strong>
+        <span class="bk-subtle bk-text-xs">12 h played · Drift</span>
+      </button>
+      <button class="arc-cart" type="button" data-cart="2">
+        <span class="arc-cart-art" style="background: linear-gradient(135deg, var(--bk-primary), var(--bk-border-strong));">ROM-03</span>
+        <strong>Token Runner</strong>
+        <span class="bk-subtle bk-text-xs">7 h played · Endless</span>
+      </button>
+      <button class="arc-cart" type="button" data-cart="3">
+        <span class="arc-cart-art" style="background: linear-gradient(135deg, var(--bk-border-strong), var(--bk-secondary));">ROM-04</span>
+        <strong>Cascade 64</strong>
+        <span class="bk-subtle bk-text-xs">2 h played · Puzzle</span>
+      </button>
+    </div>
+  </section>
 
-    <section class="bk-col-span-2 bk-stack">
-
-      <div class="bk-section-head">
-        <h2>Your library</h2>
-        <div class="bk-segmented bk-segmented-sm bk-w-fit" role="group" aria-label="Sort">
-          <button class="bk-segmented-item bk-is-active" type="button">Recent</button>
-          <button class="bk-segmented-item" type="button">A–Z</button>
-          <button class="bk-segmented-item" type="button">Hours</button>
-        </div>
+  <div class="arc-lower">
+    <section class="bk-card">
+      <div class="bk-card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 class="bk-card-title">High-Score Table</h2>
+        <span class="bk-badge bk-badge-primary bk-badge-sm">Season 4</span>
       </div>
-
-      <div class="bk-grid bk-cols-4 bk-gap-3">
-        <article class="bk-card bk-card-interactive">
-          <div class="bk-card-media arc-cover arc-1"></div>
-          <div class="bk-card-body"><p class="bk-card-title bk-text-sm">Chameleon Quest II</p><p class="bk-card-text bk-text-xs">34 h</p></div>
-        </article>
-        <article class="bk-card bk-card-interactive">
-          <div class="bk-card-media arc-cover arc-2"></div>
-          <div class="bk-card-body"><p class="bk-card-title bk-text-sm">Neon Alley</p><p class="bk-card-text bk-text-xs">12 h</p></div>
-        </article>
-        <article class="bk-card bk-card-interactive">
-          <div class="bk-card-media arc-cover arc-3"></div>
-          <div class="bk-card-body"><p class="bk-card-title bk-text-sm">Token Runner</p><p class="bk-card-text bk-text-xs">7 h</p></div>
-        </article>
-        <article class="bk-card bk-card-interactive">
-          <div class="bk-card-media arc-cover arc-4"></div>
-          <div class="bk-card-body"><p class="bk-card-title bk-text-sm">Cascade</p><p class="bk-card-text bk-text-xs">2 h</p></div>
-        </article>
+      <div class="bk-table-wrap">
+        <table class="bk-table bk-table-striped bk-table-hover" id="arc-board">
+          <thead>
+            <tr>
+              <th data-bk-sort>#</th>
+              <th data-bk-sort>Player</th>
+              <th data-bk-sort style="text-align: end;">Score</th>
+              <th style="text-align: end;">Status</th>
+            </tr>
+          </thead>
+          <tbody id="arc-board-body">
+            <tr class="bk-tr-success"><td>1</td><td>lizardking</td><td class="bk-numeric" style="text-align: end;">184,220</td><td style="text-align: end;"><span class="bk-badge bk-badge-success bk-badge-sm">verified</span></td></tr>
+            <tr><td>2</td><td>nickzsche</td><td class="bk-numeric" style="text-align: end;">179,905</td><td style="text-align: end;"><span class="bk-badge bk-badge-sm">verified</span></td></tr>
+            <tr><td>3</td><td>merv</td><td class="bk-numeric" style="text-align: end;">171,440</td><td style="text-align: end;"><span class="bk-badge bk-badge-sm">verified</span></td></tr>
+            <tr class="bk-tr-warning"><td>4</td><td>emrey</td><td class="bk-numeric" style="text-align: end;">168,002</td><td style="text-align: end;"><span class="bk-badge bk-badge-warning bk-badge-sm">review</span></td></tr>
+            <tr><td>5</td><td>deniz_k</td><td class="bk-numeric" style="text-align: end;">154,700</td><td style="text-align: end;"><span class="bk-badge bk-badge-sm">verified</span></td></tr>
+          </tbody>
+        </table>
       </div>
-
-      <section class="bk-card">
-        <div class="bk-card-header"><h2 class="bk-card-title">Leaderboard — World 34</h2></div>
-        <div class="bk-table-wrap">
-          <table class="bk-table bk-table-striped bk-table-hover" data-bk-table data-bk-sort>
-            <thead>
-              <tr>
-                <th class="bk-th-sort" data-bk-sort>#</th>
-                <th class="bk-th-sort" data-bk-sort>Player</th>
-                <th class="bk-th-sort bk-td-end" data-bk-sort>Score</th>
-                <th class="bk-th-sort bk-td-end" data-bk-sort>Time</th>
-                <th class="bk-td-end">Run</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr class="bk-tr-success"><td>1</td><td>lizardking</td><td class="bk-td-end bk-numeric">184,220</td><td class="bk-td-end bk-numeric">04:12</td><td class="bk-td-end"><span class="bk-badge bk-badge-success bk-badge-sm">clean</span></td></tr>
-              <tr><td>2</td><td>nickzsche</td><td class="bk-td-end bk-numeric">179,905</td><td class="bk-td-end bk-numeric">04:31</td><td class="bk-td-end"><span class="bk-badge bk-badge-sm">clean</span></td></tr>
-              <tr><td>3</td><td>merv</td><td class="bk-td-end bk-numeric">171,440</td><td class="bk-td-end bk-numeric">04:48</td><td class="bk-td-end"><span class="bk-badge bk-badge-sm">clean</span></td></tr>
-              <tr class="bk-tr-warning"><td>4</td><td>emrey</td><td class="bk-td-end bk-numeric">168,002</td><td class="bk-td-end bk-numeric">03:58</td><td class="bk-td-end"><span class="bk-badge bk-badge-warning bk-badge-sm">under review</span></td></tr>
-              <tr><td>5</td><td>deniz_k</td><td class="bk-td-end bk-numeric">154,700</td><td class="bk-td-end bk-numeric">05:20</td><td class="bk-td-end"><span class="bk-badge bk-badge-sm">clean</span></td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="bk-table-footer"><span class="bk-pagination-info">Top 5 of 12,884 runs this week</span></div>
-      </section>
-
     </section>
 
-    <aside class="bk-stack">
-
+    <div style="display: grid; gap: var(--bk-space-4);">
       <section class="bk-card">
-        <div class="bk-card-header"><h2 class="bk-card-title">Loadout</h2></div>
+        <div class="bk-card-header"><h2 class="bk-card-title">Skill Loadout</h2></div>
         <div class="bk-card-body">
           <ul class="bk-tree" role="tree">
-            <li class="bk-tree-item" role="treeitem" aria-expanded="true">
-              <details open><summary>Tongue</summary>
-                <ul class="bk-tree">
-                  <li class="bk-tree-leaf">Reach <span class="bk-badge bk-badge-sm bk-badge-primary">III</span></li>
-                  <li class="bk-tree-leaf">Grip <span class="bk-badge bk-badge-sm">II</span></li>
-                </ul>
-              </details>
-            </li>
             <li class="bk-tree-item" role="treeitem" aria-expanded="true">
               <details open><summary>Camouflage</summary>
                 <ul class="bk-tree">
                   <li class="bk-tree-leaf">Hue shift <span class="bk-badge bk-badge-sm bk-badge-primary">MAX</span></li>
-                  <li class="bk-tree-leaf">Silence <span class="bk-badge bk-badge-sm">I</span></li>
+                  <li class="bk-tree-leaf">Contrast lock <span class="bk-badge bk-badge-sm">III</span></li>
                 </ul>
               </details>
             </li>
-            <li class="bk-tree-item" role="treeitem">
-              <details><summary>Tail</summary>
-                <ul class="bk-tree"><li class="bk-tree-leaf">Locked — 4 more worlds</li></ul>
+            <li class="bk-tree-item" role="treeitem" aria-expanded="true">
+              <details open><summary>Reflexes</summary>
+                <ul class="bk-tree">
+                  <li class="bk-tree-leaf">Combo chain <span class="bk-badge bk-badge-sm bk-badge-primary">II</span></li>
+                  <li class="bk-tree-leaf">Zero-latency hit <span class="bk-badge bk-badge-sm">I</span></li>
+                </ul>
               </details>
             </li>
           </ul>
@@ -150,65 +333,148 @@
 
       <section class="bk-card">
         <div class="bk-card-header"><h2 class="bk-card-title">Achievements</h2></div>
-        <div class="bk-card-body bk-stack bk-stack-sm">
-          <div class="bk-split"><span>Fifty faces</span><span><span class="bk-badge bk-badge-success bk-badge-sm">✓</span></span></div>
-          <div class="bk-progress bk-progress-xs"><div class="bk-progress-bar bk-progress-success" style="inline-size: 100%"></div></div>
-          <div class="bk-split"><span>No hex left behind</span><span class="bk-subtle bk-text-sm">41 / 50</span></div>
-          <div class="bk-progress bk-progress-xs"><div class="bk-progress-bar" style="inline-size: 82%"></div></div>
-          <div class="bk-split"><span>Speedrun under 3:30</span><span class="bk-subtle bk-text-sm">locked</span></div>
-          <div class="bk-progress bk-progress-xs"><div class="bk-progress-bar bk-progress-warning" style="inline-size: 12%"></div></div>
+        <div class="bk-card-body" style="display: grid; gap: var(--bk-space-3);">
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: var(--bk-text-xs); margin-block-end: 4px;"><span>Fifty faces unlocked</span><span class="bk-badge bk-badge-success bk-badge-sm">✓</span></div>
+            <div class="bk-progress bk-progress-xs"><div class="bk-progress-bar bk-progress-success" style="inline-size: 100%;"></div></div>
+          </div>
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: var(--bk-text-xs); margin-block-end: 4px;"><span>No hex left behind</span><span>41 / 50</span></div>
+            <div class="bk-progress bk-progress-xs"><div class="bk-progress-bar" style="inline-size: 82%;"></div></div>
+          </div>
         </div>
       </section>
-
-      <section class="bk-card">
-        <div class="bk-card-header"><h2 class="bk-card-title">Party</h2></div>
-        <ul class="bk-list-group bk-list-group-flush">
-          <li class="bk-list-item"><span class="bk-avatar bk-avatar-xs bk-avatar-square bk-avatar-status bk-status-online">MK</span><span class="bk-list-item-body"><span class="bk-list-item-title">merv</span><span class="bk-list-item-text">World 34</span></span></li>
-          <li class="bk-list-item"><span class="bk-avatar bk-avatar-xs bk-avatar-square bk-avatar-status bk-status-busy">EY</span><span class="bk-list-item-body"><span class="bk-list-item-title">emrey</span><span class="bk-list-item-text">In a run</span></span></li>
-          <li class="bk-list-item"><span class="bk-avatar bk-avatar-xs bk-avatar-square bk-avatar-status bk-status-offline">DK</span><span class="bk-list-item-body"><span class="bk-list-item-title">deniz_k</span><span class="bk-list-item-text">Offline</span></span></li>
-        </ul>
-      </section>
-
-    </aside>
+    </div>
   </div>
+
 </main>
 
-<div class="bk-modal bk-modal-md" id="controls" role="dialog" aria-modal="true" aria-labelledby="ctrl-t" hidden>
-  <div class="bk-modal-inner">
-    <div class="bk-modal-header">
-      <h2 class="bk-modal-title" id="ctrl-t">Controls</h2>
-      <button class="bk-close" type="button" data-bk-close aria-label="Close"></button>
-    </div>
-    <div class="bk-modal-body">
-      <div class="arc-keys" style="margin-block-end: var(--bk-space-5);">
-        <kbd class="bk-kbd bk-kbd-lg arc-key-up">W</kbd>
-        <kbd class="bk-kbd bk-kbd-lg">A</kbd>
-        <kbd class="bk-kbd bk-kbd-lg">S</kbd>
-        <kbd class="bk-kbd bk-kbd-lg">D</kbd>
-      </div>
-      <dl class="bk-dl bk-dl-rows">
-        <dt>Tongue</dt><dd><kbd class="bk-kbd">Space</kbd></dd>
-        <dt>Camouflage</dt><dd><span class="bk-kbd-combo"><kbd class="bk-kbd">Shift</kbd><span class="bk-kbd-combo-sep">+</span><kbd class="bk-kbd">C</kbd></span></dd>
-        <dt>Change palette</dt><dd><span class="bk-kbd-combo"><kbd class="bk-kbd">Shift</kbd><span class="bk-kbd-combo-sep">+</span><kbd class="bk-kbd">→</kbd></span> <span class="bk-subtle">— works on this page too, try it</span></dd>
-        <dt>Pause</dt><dd><kbd class="bk-kbd">Esc</kbd></dd>
-      </dl>
-    </div>
-    <div class="bk-modal-footer">
-      <button class="bk-btn bk-btn-primary" type="button" data-bk-close>Got it</button>
-    </div>
+<dialog class="bk-modal bk-modal-md" id="controls" aria-labelledby="ctrl-t">
+  <div class="bk-modal-header">
+    <h2 class="bk-modal-title" id="ctrl-t">Cabinet Controls</h2>
+    <button class="bk-close" type="button" data-bk-close aria-label="Close"></button>
   </div>
-</div>
-
-<footer class="bk-footer">
-  <div class="bk-container">
-  <div class="bk-footer-bottom">
-    <span>Pixel Cabinet — a Bukalemun demo. Try it in <code class="bk-code-inline">terminal</code> or <code class="bk-code-inline">win95</code>.</span>
-    <a class="bk-link" href="./index.html">← Back to the gallery</a>
+  <div class="bk-modal-body">
+    <div class="arc-keys" style="margin-block-end: var(--bk-space-5);">
+      <kbd class="bk-kbd bk-kbd-lg arc-key-up">W</kbd>
+      <kbd class="bk-kbd bk-kbd-lg">A</kbd>
+      <kbd class="bk-kbd bk-kbd-lg">S</kbd>
+      <kbd class="bk-kbd bk-kbd-lg">D</kbd>
+    </div>
+    <dl class="bk-dl bk-dl-rows">
+      <dt>Strike target</dt><dd><kbd class="bk-kbd">Click / Tap</kbd></dd>
+      <dt>Warp skin</dt><dd><span class="bk-kbd-combo"><kbd class="bk-kbd">Shift</kbd><span class="bk-kbd-combo-sep">+</span><kbd class="bk-kbd">→</kbd></span></dd>
+      <dt>Random world</dt><dd><span class="bk-kbd-combo"><kbd class="bk-kbd">Shift</kbd><span class="bk-kbd-combo-sep">+</span><kbd class="bk-kbd">R</kbd></span></dd>
+    </dl>
   </div>
+  <div class="bk-modal-footer">
+    <button class="bk-btn bk-btn-primary" type="button" data-bk-close>Ready</button>
   </div>
-</footer>
+</dialog>
 
 <div data-demo-dock></div>
 
+<script>
+(function () {
+  var CARTS = [
+    { world: 'World 34 · Reflex Mode', title: 'CHAMELEON BLITZ', desc: 'Hit the shifting token targets before the 15-second timer hits zero. Each hit boosts your combo multiplier.' },
+    { world: 'Sector 09 · Night Run', title: 'NEON ALLEY', desc: 'High-speed synthwave drift targets. Chain hits quickly to keep boost pressure maxed out.' },
+    { world: 'Build 1.7 · Endless', title: 'TOKEN RUNNER', desc: 'Intercept stray hardcoded hex values before they corrupt the stylesheet.' },
+    { world: 'Stage 64 · Cascade', title: 'CASCADE 64', desc: 'Clear specificity blocks in descending order before the stack overflows.' }
+  ];
+
+  var score = 0;
+  var combo = 1;
+  var timeLeft = 15;
+  var timer = null;
+  var moveTimer = null;
+  var speed = 850;
+  var coins = 2480;
+
+  var scoreEl = document.getElementById('game-score');
+  var comboEl = document.getElementById('game-combo');
+  var timeEl = document.getElementById('game-time');
+  var statusEl = document.getElementById('game-status');
+  var promptEl = document.getElementById('game-prompt');
+  var targetEl = document.getElementById('game-target');
+  var arenaEl = document.getElementById('game-arena');
+  var coinsEl = document.getElementById('hud-coins');
+
+  function placeTarget() {
+    var w = Math.max(80, arenaEl.clientWidth - 64);
+    var h = Math.max(80, arenaEl.clientHeight - 64);
+    targetEl.style.insetInlineStart = Math.floor(Math.random() * w) + 'px';
+    targetEl.style.insetBlockStart = Math.floor(Math.random() * h) + 'px';
+  }
+
+  function endGame() {
+    clearInterval(timer);
+    clearInterval(moveTimer);
+    targetEl.hidden = true;
+    promptEl.hidden = false;
+    statusEl.textContent = 'ROUND OVER · ' + score + ' PTS';
+    if (window.bk) bk.toast({ title: 'Round complete!', message: 'Final score: ' + score.toLocaleString() + ' pts', variant: 'success' });
+  }
+
+  function startGame() {
+    score = 0;
+    combo = 1;
+    timeLeft = 15;
+    coins = Math.max(0, coins - 10);
+    coinsEl.textContent = coins.toLocaleString();
+    scoreEl.textContent = '000000';
+    comboEl.textContent = 'COMBO ×1';
+    timeEl.textContent = '15s';
+    statusEl.textContent = 'LIVE';
+    promptEl.hidden = true;
+    targetEl.hidden = false;
+    placeTarget();
+
+    clearInterval(timer);
+    clearInterval(moveTimer);
+    moveTimer = setInterval(placeTarget, speed);
+    timer = setInterval(function () {
+      timeLeft--;
+      timeEl.textContent = timeLeft + 's';
+      if (timeLeft <= 0) endGame();
+    }, 1000);
+  }
+
+  document.getElementById('game-start').addEventListener('click', startGame);
+
+  targetEl.addEventListener('click', function () {
+    score += 250 * combo;
+    combo = Math.min(8, combo + 1);
+    scoreEl.textContent = String(score).padStart(6, '0');
+    comboEl.textContent = 'COMBO ×' + combo;
+    placeTarget();
+    clearInterval(moveTimer);
+    moveTimer = setInterval(placeTarget, speed);
+  });
+
+  document.getElementById('arc-diff').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-speed]');
+    if (!btn) return;
+    speed = Number(btn.getAttribute('data-speed'));
+    document.querySelectorAll('#arc-diff [data-speed]').forEach(function (b) {
+      var on = b === btn;
+      b.classList.toggle('bk-is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  });
+
+  document.getElementById('arc-rack').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-cart]');
+    if (!btn) return;
+    var c = CARTS[Number(btn.getAttribute('data-cart'))];
+    if (!c) return;
+    document.querySelectorAll('.arc-cart.is-loaded').forEach(function (b) { b.classList.remove('is-loaded'); });
+    btn.classList.add('is-loaded');
+    document.getElementById('cab-world').textContent = c.world;
+    document.getElementById('cab-title').textContent = c.title;
+    document.getElementById('cab-desc').textContent = c.desc;
+  });
+})();
+</script>
 </body>
 </html>

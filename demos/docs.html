@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bukalemun — Docs demo</title>
+<title>Bukalemun — Documentation demo</title>
+<meta name="description" content="A 3-column technical reference shell built from Bukalemun tokens — collapsible left nav tree, interactive component preview, copyable code frames, and right on-this-page TOC.">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
 <!-- The shipping shape: the framework, then one skin. demo.js pulls the
      other forty-nine in after load, so switching stays instant without
@@ -15,114 +16,373 @@
 <script src="./demo.js"></script>
 <script src="../dist/bukalemun.min.js" defer></script>
 <style>
-  .demo-docs { max-inline-size: 46rem; }
-  .demo-docs > * + * { margin-block-start: var(--bk-space-5); }
+  .doc-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bk-space-3);
+    padding: var(--bk-space-3) var(--bk-space-5);
+    border-block-end: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    background: var(--bk-surface);
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 40;
+  }
+  .doc-shell {
+    max-inline-size: var(--bk-container-2xl);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: 15.5rem minmax(0, 1fr) 13.5rem;
+    gap: var(--bk-space-8);
+    padding: var(--bk-space-6) var(--bk-space-5) var(--bk-space-16);
+    align-items: start;
+  }
+  .doc-tree {
+    position: sticky;
+    inset-block-start: 4.5rem;
+    display: grid;
+    gap: var(--bk-space-4);
+    border-inline-end: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    padding-inline-end: var(--bk-space-4);
+  }
+  .doc-tree-group summary {
+    font-size: var(--bk-text-2xs);
+    font-weight: var(--bk-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: var(--bk-tracking-wider);
+    color: var(--bk-text-subtle);
+    cursor: pointer;
+    padding-block: var(--bk-space-1);
+    list-style: none;
+  }
+  .doc-tree-list {
+    list-style: none;
+    margin: var(--bk-space-1) 0 0;
+    padding: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .doc-tree-link {
+    display: block;
+    padding: var(--bk-space-1) var(--bk-space-3);
+    border-radius: var(--bk-radius-field);
+    color: var(--bk-text-muted);
+    text-decoration: none;
+    font-size: var(--bk-text-sm);
+    transition: var(--bk-transition);
+  }
+  .doc-tree-link:hover { background: var(--bk-bg-subtle); color: var(--bk-text); }
+  .doc-tree-link.is-active {
+    background: var(--bk-primary-soft);
+    color: var(--bk-text);
+    font-weight: var(--bk-weight-semibold);
+  }
+
+  .doc-article {
+    min-inline-size: 0;
+    max-inline-size: 48rem;
+    display: grid;
+    gap: var(--bk-space-5);
+  }
+  .doc-article h1 { margin: 0; font-size: var(--bk-text-3xl); }
+  .doc-article h2 {
+    margin: var(--bk-space-4) 0 0;
+    padding-block-start: var(--bk-space-4);
+    border-block-start: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    font-size: var(--bk-text-xl);
+    scroll-margin-block-start: 5rem;
+  }
+
+  .doc-preview {
+    border: var(--bk-border-width) var(--bk-border-style) var(--bk-border-strong);
+    border-radius: var(--bk-radius-card);
+    overflow: hidden;
+    background: var(--bk-surface);
+  }
+  .doc-preview-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bk-space-2);
+    padding: var(--bk-space-2) var(--bk-space-4);
+    background: var(--bk-bg-subtle);
+    border-block-end: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    font-size: var(--bk-text-xs);
+  }
+  .doc-preview-stage {
+    padding: var(--bk-space-6);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--bk-space-4);
+    min-block-size: 6.5rem;
+  }
+
+  .doc-toc {
+    position: sticky;
+    inset-block-start: 4.5rem;
+    display: grid;
+    gap: var(--bk-space-2);
+    padding-inline-start: var(--bk-space-4);
+    border-inline-start: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+  }
+  .doc-toc-title {
+    margin: 0;
+    font-size: var(--bk-text-2xs);
+    text-transform: uppercase;
+    letter-spacing: var(--bk-tracking-wider);
+    color: var(--bk-text-subtle);
+  }
+  .doc-toc a {
+    font-size: var(--bk-text-xs);
+    color: var(--bk-text-muted);
+    text-decoration: none;
+    padding-block: 2px;
+  }
+  .doc-toc a:hover { color: var(--bk-primary); }
+
+  .doc-pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--bk-space-4);
+    margin-block-start: var(--bk-space-4);
+    padding-block-start: var(--bk-space-5);
+    border-block-start: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+  }
+  .doc-pager a {
+    display: grid;
+    gap: var(--bk-space-1);
+    padding: var(--bk-space-4);
+    border: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    border-radius: var(--bk-radius-md);
+    text-decoration: none;
+    color: var(--bk-text);
+    transition: var(--bk-transition);
+  }
+  .doc-pager a:hover { border-color: var(--bk-primary); background: var(--bk-bg-subtle); }
+  .doc-mobile-btn { display: none; }
+
+  @media (max-width: 72rem) {
+    .doc-shell { grid-template-columns: 14.5rem minmax(0, 1fr); }
+    .doc-toc { display: none; }
+  }
+  @media (max-width: 52rem) {
+    .doc-shell { grid-template-columns: 1fr; }
+    .doc-tree { display: none; border-inline-end: 0; padding-inline-end: 0; position: static; }
+    .doc-tree.is-open { display: grid; }
+    .doc-mobile-btn { display: inline-flex; }
+    .doc-pager { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
 
-<nav class="bk-navbar bk-navbar-sticky">
-  <a class="bk-navbar-brand" href="#">Bukalemun Docs</a>
-  <div class="bk-navbar-nav">
-    <a class="bk-nav-link" href="#">Guide</a>
-    <a class="bk-nav-link bk-is-active" href="#">Components</a>
-    <a class="bk-nav-link" href="#">Tokens</a>
+<header class="doc-topbar">
+  <div style="display: flex; align-items: center; gap: var(--bk-space-3);">
+    <button class="bk-btn bk-btn-sm bk-btn-ghost doc-mobile-btn" type="button" id="doc-nav-toggle" aria-expanded="false" aria-controls="doc-tree">☰</button>
+    <a class="bk-navbar-brand" href="./index.html" style="font-size: var(--bk-text-md);">Bukalemun Reference</a>
+    <span class="bk-badge bk-badge-sm">v1.7.0</span>
   </div>
-  <div class="bk-navbar-end">
+  <div style="display: flex; align-items: center; gap: var(--bk-space-2);">
+    <input class="bk-input bk-input-sm" id="doc-filter" type="search" placeholder="Filter nav tree…" aria-label="Filter navigation" style="inline-size: 13rem;">
     <a class="bk-btn bk-btn-sm bk-btn-outline" href="https://github.com/nickzsche/bukalemun">GitHub</a>
   </div>
-</nav>
+</header>
 
-<main class="bk-container" style="padding-block: var(--bk-space-6);">
-  <nav class="bk-breadcrumb" aria-label="Breadcrumb">
-    <a href="#">Docs</a>
-    <a href="#">Components</a>
-    <span>Key caps</span>
-  </nav>
+<div class="doc-shell">
 
-  <div class="bk-sidebar-layout" style="margin-block-start: var(--bk-space-5);">
-    <aside class="bk-sidebar bk-sidebar-sticky">
-      <div class="bk-sidebar-title">On this page</div>
-      <a class="bk-sidebar-link" href="#install">Install</a>
-      <a class="bk-sidebar-link" href="#usage">Usage</a>
-      <a class="bk-sidebar-link" href="#shortcuts">Shortcut combos</a>
-      <a class="bk-sidebar-link" href="#api">Theming API</a>
-    </aside>
+  <aside class="doc-tree" id="doc-tree" aria-label="Documentation tree">
+    <details class="doc-tree-group" open>
+      <summary>Getting Started</summary>
+      <ul class="doc-tree-list">
+        <li><a class="doc-tree-link" href="#install">Installation</a></li>
+        <li><a class="doc-tree-link" href="#api">Skin &amp; Theme API</a></li>
+      </ul>
+    </details>
 
-    <article class="demo-docs">
-      <h1>Key caps</h1>
-      <p class="bk-card-text">The <code>bk-kbd</code> component renders keyboard keys as physical
-      key caps. It inherits the code palette of the active skin, so it reads as terminal output in
-      the terminal skin and as letterpress in paper — without touching a line of CSS.</p>
+    <details class="doc-tree-group" open>
+      <summary>Components</summary>
+      <ul class="doc-tree-list">
+        <li><a class="doc-tree-link is-active" href="#top" aria-current="page">Key caps (bk-kbd)</a></li>
+        <li><a class="doc-tree-link" href="#shortcuts">Shortcut combos</a></li>
+        <li><a class="doc-tree-link" href="#classes">Class reference</a></li>
+      </ul>
+    </details>
 
-      <h2 id="install">Install</h2>
-      <pre class="bk-code"><code>npm install bukalemun</code></pre>
-      <p class="bk-card-text">Or paste the two CDN tags from the README and you are done. There is no
-      third thing to configure.</p>
-      <button class="bk-btn bk-btn-sm bk-btn-outline" type="button" data-bk-copy="npm install bukalemun">Copy install command</button>
+    <details class="doc-tree-group" open>
+      <summary>Token Contract</summary>
+      <ul class="doc-tree-list">
+        <li><a class="doc-tree-link" href="#api">Surface &amp; Text roles</a></li>
+        <li><a class="doc-tree-link" href="../docs/index.html">Full Documentation ↗</a></li>
+      </ul>
+    </details>
+  </aside>
 
-      <h2 id="usage">Usage</h2>
-      <p class="bk-card-text">Wrap any key label in a <code>bk-kbd</code> element. Sizes come in
-      <code>sm</code> and <code>lg</code>; the quiet variant drops the cap background for inline
-      prose.</p>
-      <p>Press <span class="bk-kbd">Enter</span> to continue, or
-      <span class="bk-kbd bk-kbd-lg">Esc</span> to bail out entirely.</p>
+  <main class="doc-article" id="top">
+    <nav class="bk-breadcrumb" aria-label="Breadcrumb">
+      <a href="./index.html">Demos</a>
+      <a href="#top">Components</a>
+      <span>Key caps</span>
+    </nav>
 
-      <div class="bk-callout bk-callout-tip">
-        <div class="bk-callout-title">Tip</div>
-        <p>Key caps inherit the code tokens. If a skin restyles its code blocks, the key caps
-        follow automatically — that is the token contract doing its job.</p>
+    <div>
+      <div style="display: flex; align-items: center; gap: var(--bk-space-2); margin-block-end: var(--bk-space-2);">
+        <span class="bk-badge bk-badge-success bk-badge-sm">Stable</span>
+        <span class="bk-badge bk-badge-sm">Pure CSS</span>
       </div>
+      <h1>Key caps</h1>
+      <p class="bk-lead" style="margin: var(--bk-space-2) 0 0;">
+        The <code class="bk-code-inline">.bk-kbd</code> component renders physical keyboard keys using the active skin's code and border tokens.
+      </p>
+    </div>
 
-      <h2 id="shortcuts">Shortcut combos</h2>
-      <p class="bk-card-text">Join key caps with the combo separator for full chords:</p>
-      <table class="bk-table bk-table-compact">
-        <thead><tr><th>Action</th><th>Keys</th></tr></thead>
+    <section class="doc-preview" aria-label="Interactive component preview">
+      <div class="doc-preview-bar">
+        <strong>Interactive Preview</strong>
+        <div class="bk-segmented bk-segmented-sm" role="group" aria-label="Keycap size" id="kbd-size-group">
+          <button class="bk-segmented-item" type="button" data-ksize="bk-kbd-sm" aria-pressed="false">Small</button>
+          <button class="bk-segmented-item bk-is-active" type="button" data-ksize="" aria-pressed="true">Default</button>
+          <button class="bk-segmented-item" type="button" data-ksize="bk-kbd-lg" aria-pressed="false">Large</button>
+        </div>
+      </div>
+      <div class="doc-preview-stage" id="kbd-stage">
+        <span class="bk-kbd-combo">
+          <kbd class="bk-kbd" data-demo-kbd>Shift</kbd>
+          <span class="bk-kbd-combo-sep">+</span>
+          <kbd class="bk-kbd" data-demo-kbd>→</kbd>
+        </span>
+        <span class="bk-kbd-combo">
+          <kbd class="bk-kbd" data-demo-kbd>Ctrl</kbd>
+          <span class="bk-kbd-combo-sep">+</span>
+          <kbd class="bk-kbd" data-demo-kbd>K</kbd>
+        </span>
+        <kbd class="bk-kbd" data-demo-kbd>Esc</kbd>
+      </div>
+    </section>
+
+    <h2 id="install">Install</h2>
+    <div class="bk-code-frame">
+      <div class="bk-code-head">
+        <span class="bk-code-dots"><i></i><i></i><i></i></span>
+        <span>shell</span>
+        <button class="bk-code-copy" type="button" data-bk-copy="#doc-code-install">Copy</button>
+      </div>
+      <pre class="bk-code"><code id="doc-code-install">npm install bukalemun</code></pre>
+    </div>
+
+    <div class="bk-callout bk-callout-tip">
+      <div class="bk-callout-title">Token inheritance</div>
+      <p style="margin: 0;">Key caps inherit the code and border tokens of whatever skin is active — letterpress in <code class="bk-code-inline">paper</code>, phosphor in <code class="bk-code-inline">terminal</code>, bevelled plastic in <code class="bk-code-inline">win95</code>.</p>
+    </div>
+
+    <h2 id="shortcuts">Shortcut combos</h2>
+    <p style="margin: 0;">Join key caps with <code class="bk-code-inline">.bk-kbd-combo</code> and <code class="bk-code-inline">.bk-kbd-combo-sep</code> for multi-key chords:</p>
+
+    <div class="bk-table-wrap">
+      <table class="bk-table bk-table-compact bk-table-striped">
+        <thead><tr><th>Action</th><th>Shortcut</th><th>Scope</th></tr></thead>
         <tbody>
-          <tr><td>Command palette</td><td><span class="bk-kbd-combo"><span class="bk-kbd">Ctrl</span><span class="bk-kbd-combo-sep">+</span><span class="bk-kbd">K</span></span></td></tr>
-          <tr><td>Save document</td><td><span class="bk-kbd-combo"><span class="bk-kbd">Ctrl</span><span class="bk-kbd-combo-sep">+</span><span class="bk-kbd">S</span></span></td></tr>
-          <tr><td>Cycle skin</td><td><span class="bk-kbd-combo"><span class="bk-kbd">Alt</span><span class="bk-kbd-combo-sep">+</span><span class="bk-kbd">T</span></span></td></tr>
-          <tr><td>Force quit</td><td><span class="bk-kbd-combo"><span class="bk-kbd">Ctrl</span><span class="bk-kbd-combo-sep">+</span><span class="bk-kbd">Alt</span><span class="bk-kbd-combo-sep">+</span><span class="bk-kbd">Del</span></span></td></tr>
+          <tr><td>Command palette</td><td><span class="bk-kbd-combo"><kbd class="bk-kbd bk-kbd-sm">Ctrl</kbd><span class="bk-kbd-combo-sep">+</span><kbd class="bk-kbd bk-kbd-sm">K</kbd></span></td><td>App shell</td></tr>
+          <tr><td>Next skin</td><td><span class="bk-kbd-combo"><kbd class="bk-kbd bk-kbd-sm">Shift</kbd><span class="bk-kbd-combo-sep">+</span><kbd class="bk-kbd bk-kbd-sm">→</kbd></span></td><td>Global demo dock</td></tr>
+          <tr><td>Random skin</td><td><span class="bk-kbd-combo"><kbd class="bk-kbd bk-kbd-sm">Shift</kbd><span class="bk-kbd-combo-sep">+</span><kbd class="bk-kbd bk-kbd-sm">R</kbd></span></td><td>Global demo dock</td></tr>
+          <tr><td>Toggle light / dark</td><td><span class="bk-kbd-combo"><kbd class="bk-kbd bk-kbd-sm">Shift</kbd><span class="bk-kbd-combo-sep">+</span><kbd class="bk-kbd bk-kbd-sm">D</kbd></span></td><td>Global demo dock</td></tr>
         </tbody>
       </table>
+    </div>
 
-      <div class="bk-callout bk-callout-warn">
-        <div class="bk-callout-title">Careful</div>
-        <p>The separator is decorative. Screen readers announce the keys in DOM order, so keep
-        the markup order identical to the physical key order.</p>
+    <h2 id="classes">Class reference</h2>
+    <div class="bk-table-wrap">
+      <table class="bk-table bk-table-compact">
+        <thead><tr><th>Class</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td><code class="bk-code-inline">.bk-kbd</code></td><td>Base physical key cap</td></tr>
+          <tr><td><code class="bk-code-inline">.bk-kbd-sm</code> / <code class="bk-code-inline">.bk-kbd-lg</code></td><td>Compact or enlarged key cap sizing</td></tr>
+          <tr><td><code class="bk-code-inline">.bk-kbd-combo</code></td><td>Inline flex wrapper aligning key chords</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="api">Theming API</h2>
+    <div class="bk-tabs" data-bk-tabs>
+      <div class="bk-tablist bk-tablist-enclosed" role="tablist">
+        <button class="bk-tab bk-is-active" type="button" data-bk-panel="#api-html">Declarative HTML</button>
+        <button class="bk-tab" type="button" data-bk-panel="#api-js">JavaScript Runtime</button>
       </div>
-
-      <h2 id="api">Theming API</h2>
-      <p class="bk-card-text">The same page, two lines apart. Pick your side of the fence:</p>
-      <div class="bk-tabs" data-bk-tabs>
-        <div class="bk-tablist bk-tablist-enclosed" role="tablist">
-          <button class="bk-tab bk-is-active" type="button" data-bk-panel="#api-css">CSS</button>
-          <button class="bk-tab" type="button" data-bk-panel="#api-js">JavaScript</button>
-        </div>
-        <div id="api-css" class="bk-tabpanel">
-          <pre class="bk-code"><code>&lt;html data-bk-style="vapor" data-bk-theme="dark"&gt;</code></pre>
-          <p class="bk-card-text">The declarative route: set the attributes, forget the runtime
-          even exists. Persistence still works if you ship <code>no-flash.js</code>.</p>
-        </div>
-        <div id="api-js" class="bk-tabpanel" hidden>
-          <pre class="bk-code"><code>bk.theme.setStyle('vapor');
-bk.theme.toggle();      // light &lt;-&gt; dark
-bk.theme.random();      // roulette</code></pre>
-          <p class="bk-card-text">The imperative route: build a skin picker, a settings panel, or
-          an easter egg. Your call.</p>
+      <div id="api-html" class="bk-tabpanel" style="padding-block-start: var(--bk-space-3);">
+        <div class="bk-code-frame">
+          <div class="bk-code-head"><span class="bk-code-dots"><i></i><i></i><i></i></span><span>index.html</span><button class="bk-code-copy" type="button" data-bk-copy="#code-html">Copy</button></div>
+          <pre class="bk-code"><code id="code-html">&lt;html data-bk-style="paper" data-bk-theme="light"&gt;</code></pre>
         </div>
       </div>
+      <div id="api-js" class="bk-tabpanel" hidden style="padding-block-start: var(--bk-space-3);">
+        <div class="bk-code-frame">
+          <div class="bk-code-head"><span class="bk-code-dots"><i></i><i></i><i></i></span><span>theme.js</span><button class="bk-code-copy" type="button" data-bk-copy="#code-js">Copy</button></div>
+          <pre class="bk-code"><code id="code-js">bk.theme.setStyle('paper');
+bk.theme.toggle(); // light &lt;-&gt; dark
+bk.theme.random(); // pick from 50 skins</code></pre>
+        </div>
+      </div>
+    </div>
 
-      <hr class="bk-divider">
+    <nav class="doc-pager" aria-label="Adjacent pages">
+      <a href="./settings.html">
+        <span class="bk-subtle bk-text-xs">← Previous demo</span>
+        <strong>Settings Console</strong>
+      </a>
+      <a href="./arcade.html" style="text-align: end;">
+        <span class="bk-subtle bk-text-xs">Next demo →</span>
+        <strong>Arcade Cabinet</strong>
+      </a>
+    </nav>
+  </main>
 
-      <p class="bk-card-text">That is the whole component. Small, boring, reliable — the way
-      documentation components should be.</p>
-      <button class="bk-btn bk-btn-sm bk-btn-ghost" type="button" data-bk-to-top>Back to top</button>
-    </article>
-  </div>
-</main>
+  <aside class="doc-toc" aria-label="On this page">
+    <h2 class="doc-toc-title">On this page</h2>
+    <a href="#top">Overview &amp; Preview</a>
+    <a href="#install">Install</a>
+    <a href="#shortcuts">Shortcut combos</a>
+    <a href="#classes">Class reference</a>
+    <a href="#api">Theming API</a>
+    <button class="bk-btn bk-btn-xs bk-btn-ghost" type="button" data-bk-to-top style="margin-block-start: var(--bk-space-3); justify-self: start;">↑ Back to top</button>
+  </aside>
+
+</div>
 
 <div data-demo-dock></div>
 
+<script>
+(function () {
+  document.getElementById('kbd-size-group').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-ksize]');
+    if (!btn) return;
+    var cls = btn.getAttribute('data-ksize');
+    document.querySelectorAll('#kbd-size-group [data-ksize]').forEach(function (b) {
+      var on = b === btn;
+      b.classList.toggle('bk-is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('[data-demo-kbd]').forEach(function (k) {
+      k.className = cls ? ('bk-kbd ' + cls) : 'bk-kbd';
+    });
+  });
+
+  document.getElementById('doc-filter').addEventListener('input', function (e) {
+    var q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll('.doc-tree-link').forEach(function (a) {
+      a.parentElement.hidden = q && a.textContent.toLowerCase().indexOf(q) === -1;
+    });
+  });
+
+  var toggle = document.getElementById('doc-nav-toggle');
+  var tree = document.getElementById('doc-tree');
+  toggle.addEventListener('click', function () {
+    var open = tree.classList.toggle('is-open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+})();
+</script>
 </body>
 </html>

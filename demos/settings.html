@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bukalemun — Settings demo</title>
-<meta name="description" content="Every form control Bukalemun ships, in one working settings page.">
+<title>Bukalemun — Settings console demo</title>
+<meta name="description" content="A structured configuration console built from Bukalemun tokens — sticky category sidebar, grouped preference rows with inline controls, danger zone, and live save bar.">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
 <!-- The shipping shape: the framework, then one skin. demo.js pulls the
      other forty-nine in after load, so switching stays instant without
@@ -15,311 +15,377 @@
 <script src="../dist/no-flash.js" data-bk-skins="../dist/styles/{skin}.min.css"></script>
 <script src="./demo.js"></script>
 <script src="../dist/bukalemun.min.js" defer></script>
+<style>
+  .set-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bk-space-3);
+    padding: var(--bk-space-3) var(--bk-space-6);
+    border-block-end: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    background: var(--bk-surface);
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 40;
+  }
+  .set-shell {
+    max-inline-size: var(--bk-container-xl);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+    gap: var(--bk-space-8);
+    padding: var(--bk-space-6) var(--bk-space-6) var(--bk-space-24);
+    align-items: start;
+  }
+  .set-nav {
+    position: sticky;
+    inset-block-start: 4.5rem;
+    display: grid;
+    gap: var(--bk-space-1);
+  }
+  .set-nav-label {
+    font-size: var(--bk-text-2xs);
+    text-transform: uppercase;
+    letter-spacing: var(--bk-tracking-wider);
+    color: var(--bk-text-subtle);
+    padding: var(--bk-space-3) var(--bk-space-3) var(--bk-space-1);
+  }
+  .set-nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--bk-space-2) var(--bk-space-3);
+    border-radius: var(--bk-radius-field);
+    color: var(--bk-text-muted);
+    text-decoration: none;
+    font-size: var(--bk-text-sm);
+    transition: var(--bk-transition);
+  }
+  .set-nav-link:hover { background: var(--bk-bg-subtle); color: var(--bk-text); }
+  .set-nav-link.is-active { background: var(--bk-primary-soft); color: var(--bk-text); font-weight: var(--bk-weight-semibold); }
+
+  .set-console { display: grid; gap: var(--bk-space-8); min-inline-size: 0; }
+  .set-group {
+    border: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    border-radius: var(--bk-radius-card);
+    background: var(--bk-surface);
+    overflow: hidden;
+  }
+  .set-group-head {
+    padding: var(--bk-space-4) var(--bk-space-5);
+    border-block-end: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    background: var(--bk-bg-subtle);
+  }
+  .set-group-head h2 { margin: 0; font-size: var(--bk-text-md); }
+  .set-group-head p { margin: var(--bk-space-1) 0 0; font-size: var(--bk-text-xs); color: var(--bk-text-muted); }
+
+  /* Structured preference rows: label/desc left, inline control right */
+  .set-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, 20rem);
+    gap: var(--bk-space-4);
+    align-items: center;
+    padding: var(--bk-space-4) var(--bk-space-5);
+    border-block-end: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+  }
+  .set-row:last-child { border-block-end: 0; }
+  .set-row-info strong { display: block; font-size: var(--bk-text-sm); }
+  .set-row-info span { display: block; font-size: var(--bk-text-xs); color: var(--bk-text-muted); margin-block-start: 2px; }
+  .set-row-ctrl { display: flex; justify-content: flex-end; align-items: center; gap: var(--bk-space-2); }
+  .set-row-ctrl > .bk-input,
+  .set-row-ctrl > .bk-select,
+  .set-row-ctrl > .bk-input-group,
+  .set-row-ctrl > .bk-input-wrap,
+  .set-row-ctrl > .bk-tags-input { inline-size: 100%; }
+
+  .set-danger {
+    border-color: var(--bk-danger);
+  }
+  .set-danger .set-group-head {
+    background: var(--bk-danger-soft);
+  }
+
+  /* Sticky Save Bar */
+  .set-savebar {
+    position: fixed;
+    inset-block-end: var(--bk-space-4);
+    inset-inline-start: var(--bk-space-4);
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    gap: var(--bk-space-4);
+    padding: var(--bk-space-3) var(--bk-space-4);
+    border-radius: var(--bk-radius-card);
+    background: var(--bk-surface);
+    border: var(--bk-border-width-strong) var(--bk-border-style) var(--bk-primary);
+    box-shadow: var(--bk-shadow-lg);
+  }
+  .set-savebar[hidden] { display: none; }
+
+  @media (max-width: 60rem) {
+    .set-shell { grid-template-columns: 1fr; }
+    .set-nav { position: static; display: flex; flex-wrap: wrap; gap: var(--bk-space-1); }
+    .set-nav-label { display: none; }
+    .set-row { grid-template-columns: 1fr; }
+    .set-row-ctrl { justify-content: flex-start; }
+  }
+</style>
 </head>
 <body>
 
-<nav class="bk-navbar bk-navbar-sticky">
-  <a class="bk-navbar-brand" href="./index.html">Vira Console</a>
-  <div class="bk-navbar-nav">
-    <a class="bk-nav-link" href="#">Overview</a>
-    <a class="bk-nav-link" href="#">Billing</a>
-    <a class="bk-nav-link bk-is-active" href="#">Settings</a>
+<header class="set-topbar">
+  <div style="display: flex; align-items: center; gap: var(--bk-space-3);">
+    <a class="bk-navbar-brand" href="./index.html" style="font-size: var(--bk-text-md);">Vira Console</a>
+    <span class="bk-subtle">/</span>
+    <span style="font-size: var(--bk-text-sm); font-weight: var(--bk-weight-semibold);">Workspace Settings</span>
   </div>
-  <div class="bk-navbar-end">
+  <div style="display: flex; align-items: center; gap: var(--bk-space-3);">
+    <span class="bk-badge bk-badge-success bk-badge-dot" id="set-status-badge">Synced</span>
     <span class="bk-avatar bk-avatar-sm">ŞH</span>
   </div>
-</nav>
+</header>
 
-<main class="bk-container" style="padding-block: var(--bk-space-6);">
+<div class="set-shell">
+  <aside class="set-nav" aria-label="Settings categories" id="set-nav">
+    <span class="set-nav-label">Account</span>
+    <a class="set-nav-link is-active" href="#profile"><span>Profile</span></a>
+    <a class="set-nav-link" href="#security"><span>Security &amp; 2FA</span><span class="bk-badge bk-badge-warning bk-badge-sm">1</span></a>
+    <a class="set-nav-link" href="#preferences"><span>Preferences</span></a>
+    <span class="set-nav-label">Workspace</span>
+    <a class="set-nav-link" href="#team"><span>Team &amp; Seats</span><span class="bk-badge bk-badge-sm">3</span></a>
+    <a class="set-nav-link" href="#danger"><span>Danger Zone</span></a>
+  </aside>
 
-  <div class="bk-section-head">
-    <div>
-      <h1>Settings</h1>
-      <p class="bk-subtle">Changes save as you make them. There is no Save button and that is deliberate.</p>
-    </div>
-    <span><span class="bk-badge bk-badge-success bk-badge-dot">All changes saved</span></span>
-  </div>
+  <main class="set-console" id="set-console">
 
-  <div class="bk-sidebar-layout" style="margin-block-start: var(--bk-space-5);">
-
-    <aside class="bk-sidebar bk-sidebar-sticky">
-      <div class="bk-sidebar-title">Account</div>
-      <a class="bk-sidebar-link bk-is-active" href="#profile">Profile</a>
-      <a class="bk-sidebar-link" href="#security">Security</a>
-      <a class="bk-sidebar-link" href="#notify">Notifications <span class="bk-sidebar-link-badge">3</span></a>
-      <div class="bk-sidebar-section">Workspace</div>
-      <a class="bk-sidebar-link" href="#team">Team</a>
-      <a class="bk-sidebar-link" href="#import">Import</a>
-      <a class="bk-sidebar-link" href="#danger">Danger zone</a>
-    </aside>
-
-    <div class="bk-stack">
-
-      <!-- profile ------------------------------------------------------- -->
-      <section class="bk-card" id="profile">
-        <div class="bk-card-header">
-          <h2 class="bk-card-title">Profile</h2>
-          <p class="bk-card-subtitle">How you appear to everyone else in the workspace.</p>
-        </div>
-        <div class="bk-card-body">
-          <form class="bk-form bk-form-grid" data-bk-validate onsubmit="return false">
-
-            <div class="bk-field">
-              <label class="bk-label bk-label-required" for="s-name">Display name</label>
-              <input class="bk-input" id="s-name" value="Şahan Hasret" required>
-            </div>
-
-            <div class="bk-field">
-              <label class="bk-label" for="s-handle">Handle</label>
-              <div class="bk-input-group">
-                <span class="bk-addon">@</span>
-                <input class="bk-input" id="s-handle" value="nickzsche">
-              </div>
-              <span class="bk-help">Used in mentions and in your public profile URL.</span>
-            </div>
-
-            <div class="bk-field bk-col-span-2">
-              <label class="bk-label" for="s-bio">Bio</label>
-              <textarea class="bk-textarea" id="s-bio" rows="3" data-bk-autosize>Full-stack developer. Writes CSS other people have to maintain.</textarea>
-            </div>
-
-            <div class="bk-field">
-              <label class="bk-label" for="s-role">Role</label>
-              <select class="bk-select" id="s-role">
-                <option>Owner</option><option selected>Maintainer</option>
-                <option>Contributor</option><option>Read only</option>
-              </select>
-            </div>
-
-            <div class="bk-field">
-              <label class="bk-label" for="s-tz">Time zone</label>
-              <select class="bk-select" id="s-tz">
-                <option selected>Europe/Istanbul (UTC+3)</option>
-                <option>Europe/Berlin (UTC+2)</option>
-                <option>UTC</option>
-              </select>
-            </div>
-
-            <div class="bk-field bk-col-span-2">
-              <label class="bk-label" for="s-skills">Skills</label>
-              <!-- Seeded through data-bk-value: the module renders the chips
-                   itself and clears anything it finds inside. -->
-              <div class="bk-tags-input" data-bk-tags data-bk-value="CSS,TypeScript,Design systems">
-                <input class="bk-input bk-input-plain" id="s-skills" placeholder="Add a skill and press Enter" aria-label="Add a skill">
-              </div>
-            </div>
-
-            <div class="bk-field bk-col-span-2">
-              <label class="bk-label" for="s-avatar">Avatar</label>
-              <div class="bk-dropzone" data-bk-dropzone>
-                <span class="bk-dropzone-icon" aria-hidden="true">⇪</span>
-                <p class="bk-dropzone-hint">Drop a square PNG here, or <label class="bk-link" for="s-avatar">browse</label>. Max 2 MB.</p>
-                <input class="bk-file" id="s-avatar" type="file" accept="image/*" data-bk-file-list="#s-avatar-list">
-              </div>
-              <ul class="bk-file-list" id="s-avatar-list"></ul>
-            </div>
-
-          </form>
-        </div>
-      </section>
-
-      <!-- security ------------------------------------------------------ -->
-      <section class="bk-card" id="security">
-        <div class="bk-card-header">
-          <h2 class="bk-card-title">Security</h2>
-          <p class="bk-card-subtitle">Two of these are on by default. Leave them that way.</p>
-        </div>
-        <div class="bk-card-body bk-stack">
-
-          <div class="bk-field">
-            <label class="bk-label" for="s-pw">New password</label>
-            <div class="bk-input-wrap">
-              <input class="bk-input" id="s-pw" type="password" value="hunter2hunter2">
-              <button class="bk-btn bk-btn-sm bk-btn-ghost" type="button" data-bk-password-toggle="#s-pw">Show</button>
-            </div>
-            <span class="bk-help">Twelve characters minimum. A passphrase beats a symbol soup.</span>
-          </div>
-
-          <fieldset class="bk-fieldset">
-            <legend class="bk-label">Confirm with the code we just sent</legend>
-            <div class="bk-otp" data-bk-otp>
-              <input class="bk-input" inputmode="numeric" maxlength="1" value="4" aria-label="Digit 1">
-              <input class="bk-input" inputmode="numeric" maxlength="1" value="0" aria-label="Digit 2">
-              <input class="bk-input" inputmode="numeric" maxlength="1" value="6" aria-label="Digit 3">
-              <span class="bk-otp-sep">–</span>
-              <input class="bk-input" inputmode="numeric" maxlength="1" aria-label="Digit 4">
-              <input class="bk-input" inputmode="numeric" maxlength="1" aria-label="Digit 5">
-              <input class="bk-input" inputmode="numeric" maxlength="1" aria-label="Digit 6">
-            </div>
-          </fieldset>
-
-          <div class="bk-switch-row">
-            <label class="bk-switch-label" for="s-2fa">
-              <input class="bk-switch bk-switch-success" id="s-2fa" type="checkbox" checked>
-              <span><strong>Two-factor authentication</strong><br><span class="bk-subtle">Required for everyone with write access.</span></span>
-            </label>
-          </div>
-          <div class="bk-switch-row">
-            <label class="bk-switch-label" for="s-sessions">
-              <input class="bk-switch" id="s-sessions" type="checkbox" checked>
-              <span><strong>Sign out other sessions on password change</strong><br><span class="bk-subtle">Recommended.</span></span>
-            </label>
-          </div>
-          <div class="bk-switch-row">
-            <label class="bk-switch-label" for="s-beta">
-              <input class="bk-switch" id="s-beta" type="checkbox">
-              <span><strong>Join the beta channel</strong><br><span class="bk-subtle">Ships weekly. Occasionally on fire.</span></span>
-            </label>
-          </div>
-
-          <div class="bk-alert bk-alert-warning">
-            <div class="bk-alert-body">
-              <p class="bk-alert-title">One recovery code left</p>
-              <p class="bk-alert-text">Generate a new set before you use it, or you will be locked out.</p>
-            </div>
-            <div class="bk-alert-actions">
-              <button class="bk-btn bk-btn-sm bk-btn-warning" type="button">Regenerate</button>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      <!-- notifications ------------------------------------------------- -->
-      <section class="bk-card" id="notify">
-        <div class="bk-card-header"><h2 class="bk-card-title">Notifications</h2></div>
-        <div class="bk-card-body bk-stack">
-
-          <fieldset class="bk-fieldset">
-            <legend class="bk-label">How often</legend>
-            <div class="bk-check-group">
-              <label class="bk-check-label"><input class="bk-check bk-check-radio" type="radio" name="freq" checked><span class="bk-check-label-text">Immediately</span></label>
-              <label class="bk-check-label"><input class="bk-check bk-check-radio" type="radio" name="freq"><span class="bk-check-label-text">A daily digest at 09:00</span></label>
-              <label class="bk-check-label"><input class="bk-check bk-check-radio" type="radio" name="freq"><span class="bk-check-label-text">Weekly, on Mondays</span></label>
-              <label class="bk-check-label"><input class="bk-check bk-check-radio" type="radio" name="freq"><span class="bk-check-label-text">Never. I will come and look.</span></label>
-            </div>
-          </fieldset>
-
-          <fieldset class="bk-fieldset">
-            <legend class="bk-label">Plan</legend>
-            <div class="bk-grid bk-cols-3 bk-gap-3">
-              <label class="bk-choice-card">
-                <input class="bk-check bk-check-radio" type="radio" name="plan">
-                <span><span class="bk-choice-card-title">Solo</span><span class="bk-choice-card-desc">One seat, unlimited projects.</span></span>
-              </label>
-              <label class="bk-choice-card">
-                <input class="bk-check bk-check-radio" type="radio" name="plan" checked>
-                <span><span class="bk-choice-card-title">Team</span><span class="bk-choice-card-desc">Up to twenty seats and audit logs.</span></span>
-              </label>
-              <label class="bk-choice-card">
-                <input class="bk-check bk-check-radio" type="radio" name="plan">
-                <span><span class="bk-choice-card-title">Self-hosted</span><span class="bk-choice-card-desc">Your metal, your rules.</span></span>
-              </label>
-            </div>
-          </fieldset>
-
-          <div class="bk-field">
-            <label class="bk-label" for="s-quiet">Quiet hours start</label>
-            <input class="bk-range bk-range-lg" id="s-quiet" type="range" min="18" max="24" value="22" data-bk-output="#s-quiet-out">
-            <output class="bk-help" id="s-quiet-out">22:00</output>
-          </div>
-
-          <div class="bk-field">
-            <label class="bk-label" for="s-seats">Seats</label>
-            <div class="bk-input-group" data-bk-stepper>
-              <button class="bk-btn bk-btn-neutral" type="button" data-bk-step-down aria-label="One fewer">−</button>
-              <input class="bk-input bk-numeric" id="s-seats" type="number" value="12" min="1" max="20">
-              <button class="bk-btn bk-btn-neutral" type="button" data-bk-step-up aria-label="One more">+</button>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      <!-- team ---------------------------------------------------------- -->
-      <section class="bk-card" id="team">
-        <div class="bk-card-header">
-          <h2 class="bk-card-title">Team</h2>
-          <div class="bk-card-actions"><button class="bk-btn bk-btn-sm bk-btn-primary" type="button">Invite</button></div>
-        </div>
-        <ul class="bk-list-group bk-list-group-flush">
-          <li class="bk-list-item">
-            <span class="bk-avatar bk-avatar-sm bk-avatar-status bk-status-online">ŞH</span>
-            <span class="bk-list-item-body"><span class="bk-list-item-title">Şahan Hasret</span><span class="bk-list-item-text">Owner · joined 2019</span></span>
-            <span class="bk-list-item-action"><span class="bk-badge bk-badge-primary">Owner</span></span>
-          </li>
-          <li class="bk-list-item">
-            <span class="bk-avatar bk-avatar-sm bk-avatar-status bk-status-away">MK</span>
-            <span class="bk-list-item-body"><span class="bk-list-item-title">Merve Kaya</span><span class="bk-list-item-text">Maintainer · joined 2021</span></span>
-            <span class="bk-list-item-action"><button class="bk-btn bk-btn-xs bk-btn-ghost" type="button">Manage</button></span>
-          </li>
-          <li class="bk-list-item">
-            <span class="bk-avatar bk-avatar-sm bk-avatar-status bk-status-offline">EY</span>
-            <span class="bk-list-item-body"><span class="bk-list-item-title">Emre Yıldız</span><span class="bk-list-item-text">Invited · has not accepted</span></span>
-            <span class="bk-list-item-action"><button class="bk-btn bk-btn-xs bk-btn-ghost" type="button">Resend</button></span>
-          </li>
-        </ul>
-      </section>
-
-      <!-- import -------------------------------------------------------- -->
-      <section class="bk-card" id="import">
-        <div class="bk-card-header"><h2 class="bk-card-title">Import</h2></div>
-        <div class="bk-card-body bk-stack">
-          <ol class="bk-steps">
-            <li class="bk-step bk-is-done"><span class="bk-step-text"><span class="bk-step-title">Connect</span>Source authorised</span></li>
-            <li class="bk-step bk-is-active"><span class="bk-step-text"><span class="bk-step-title">Map fields</span>3 of 11 unmatched</span></li>
-            <li class="bk-step"><span class="bk-step-text"><span class="bk-step-title">Review</span>Nothing writes until you confirm</span></li>
-          </ol>
-          <div class="bk-progress bk-progress-lg bk-progress-striped bk-progress-animated">
-            <div class="bk-progress-bar" style="inline-size: 38%"></div>
-          </div>
-          <p class="bk-help">1,204 of 3,160 records mapped.</p>
-        </div>
-      </section>
-
-      <!-- danger -------------------------------------------------------- -->
-      <section class="bk-card bk-card-danger" id="danger">
-        <div class="bk-card-header"><h2 class="bk-card-title">Danger zone</h2></div>
-        <div class="bk-card-body">
-          <div class="bk-split">
-            <div>
-              <p><strong>Delete this workspace</strong></p>
-              <p class="bk-subtle">Removes every project, export and audit log. This cannot be undone.</p>
-            </div>
-            <button class="bk-btn bk-btn-danger" type="button" data-bk-open="#confirm-delete">Delete workspace</button>
+    <section class="set-group" id="profile">
+      <div class="set-group-head">
+        <h2>Profile &amp; Identity</h2>
+        <p>Public details shown in commits, comments, and audit logs.</p>
+      </div>
+      <div class="set-row">
+        <div class="set-row-info"><strong>Display name</strong><span>Your full name across the workspace.</span></div>
+        <div class="set-row-ctrl"><input class="bk-input bk-input-sm" id="s-name" value="Şahan Hasret" aria-label="Display name"></div>
+      </div>
+      <div class="set-row">
+        <div class="set-row-info"><strong>Handle</strong><span>Used for @mentions and profile links.</span></div>
+        <div class="set-row-ctrl">
+          <div class="bk-input-group">
+            <span class="bk-addon">@</span>
+            <input class="bk-input bk-input-sm" id="s-handle" value="nickzsche" aria-label="Handle">
           </div>
         </div>
-      </section>
+      </div>
+      <div class="set-row">
+        <div class="set-row-info"><strong>Time zone</strong><span>Controls scheduled digests and quiet hours.</span></div>
+        <div class="set-row-ctrl">
+          <select class="bk-select bk-select-sm" id="s-tz" aria-label="Time zone">
+            <option selected>Europe/Istanbul (UTC+3)</option>
+            <option>Europe/Berlin (UTC+2)</option>
+            <option>UTC</option>
+          </select>
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="set-row-info"><strong>Skills &amp; specialties</strong><span>Press Enter to add tags to your directory card.</span></div>
+        <div class="set-row-ctrl">
+          <div class="bk-tags-input" data-bk-tags data-bk-value="CSS,Design systems,Accessibility">
+            <input class="bk-input bk-input-plain" id="s-skills" placeholder="Add tag…" aria-label="Add skill tag">
+          </div>
+        </div>
+      </div>
+    </section>
 
-    </div>
-  </div>
-</main>
+    <section class="set-group" id="security">
+      <div class="set-group-head">
+        <h2>Security &amp; Verification</h2>
+        <p>Authentication controls and recovery safeguards.</p>
+      </div>
+      <div class="set-row">
+        <div class="set-row-info"><strong>Passphrase</strong><span>Minimum 12 characters recommended.</span></div>
+        <div class="set-row-ctrl">
+          <div class="bk-input-wrap">
+            <input class="bk-input bk-input-sm" id="s-pw" type="password" value="hunter2hunter2" aria-label="Password">
+            <button class="bk-btn bk-btn-xs bk-btn-ghost" type="button" data-bk-password-toggle="#s-pw">Show</button>
+          </div>
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="set-row-info"><strong>Two-factor authentication</strong><span>Required for all maintainers with write access.</span></div>
+        <div class="set-row-ctrl"><input class="bk-switch bk-switch-success" id="s-2fa" type="checkbox" checked aria-label="Two-factor authentication"></div>
+      </div>
+      <div class="set-row">
+        <div class="set-row-info"><strong>Revoke other sessions on change</strong><span>Signs out stale devices immediately.</span></div>
+        <div class="set-row-ctrl"><input class="bk-switch" id="s-sessions" type="checkbox" checked aria-label="Revoke other sessions"></div>
+      </div>
+      <div class="set-row">
+        <div class="set-row-info"><strong>Verification code</strong><span>Enter 6-digit authenticator token to confirm changes.</span></div>
+        <div class="set-row-ctrl">
+          <div class="bk-otp" data-bk-otp>
+            <input class="bk-input bk-input-sm" inputmode="numeric" maxlength="1" value="4" aria-label="Digit 1">
+            <input class="bk-input bk-input-sm" inputmode="numeric" maxlength="1" value="0" aria-label="Digit 2">
+            <input class="bk-input bk-input-sm" inputmode="numeric" maxlength="1" value="6" aria-label="Digit 3">
+            <span class="bk-otp-sep">–</span>
+            <input class="bk-input bk-input-sm" inputmode="numeric" maxlength="1" aria-label="Digit 4">
+            <input class="bk-input bk-input-sm" inputmode="numeric" maxlength="1" aria-label="Digit 5">
+            <input class="bk-input bk-input-sm" inputmode="numeric" maxlength="1" aria-label="Digit 6">
+          </div>
+        </div>
+      </div>
+    </section>
 
-<div class="bk-modal bk-modal-sm" id="confirm-delete" role="dialog" aria-modal="true" aria-labelledby="cd-t" hidden>
-  <div class="bk-modal-inner">
-    <div class="bk-modal-body">
-      <div class="bk-modal-icon bk-modal-icon-danger" aria-hidden="true">!</div>
-      <h2 class="bk-modal-title" id="cd-t">Delete the workspace?</h2>
-      <p class="bk-modal-desc">Type the workspace name to confirm. Nine people will lose access immediately.</p>
-      <input class="bk-input" placeholder="vira-console" aria-label="Workspace name">
-    </div>
-    <div class="bk-modal-footer">
-      <button class="bk-btn bk-btn-ghost" type="button" data-bk-close>Cancel</button>
-      <button class="bk-btn bk-btn-danger" type="button" data-bk-close>I understand, delete it</button>
-    </div>
+    <section class="set-group" id="preferences">
+      <div class="set-group-head">
+        <h2>Notifications &amp; Quiet Hours</h2>
+        <p>Tune how often Vira Console interrupts you.</p>
+      </div>
+      <div class="set-row">
+        <div class="set-row-info"><strong>Email digest cadence</strong><span>Batch non-urgent activity summaries.</span></div>
+        <div class="set-row-ctrl">
+          <select class="bk-select bk-select-sm" id="s-freq" aria-label="Digest frequency">
+            <option>Immediately</option>
+            <option selected>Daily digest at 09:00</option>
+            <option>Weekly on Mondays</option>
+            <option>Never</option>
+          </select>
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="set-row-info"><strong>Quiet hours start</strong><span>Mute push alerts after <output id="s-quiet-out">22</output>:00 local time.</span></div>
+        <div class="set-row-ctrl">
+          <input class="bk-range" id="s-quiet" type="range" min="18" max="24" value="22" data-bk-output="#s-quiet-out" aria-label="Quiet hours start">
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="set-row-info"><strong>Seat allocation</strong><span>Active licensed members in this workspace.</span></div>
+        <div class="set-row-ctrl">
+          <div class="bk-input-group" data-bk-stepper style="max-inline-size: 9rem;">
+            <button class="bk-btn bk-btn-sm bk-btn-neutral" type="button" data-bk-step-down aria-label="Decrease seats">−</button>
+            <input class="bk-input bk-input-sm bk-numeric" id="s-seats" type="number" value="12" min="1" max="50" aria-label="Seat count">
+            <button class="bk-btn bk-btn-sm bk-btn-neutral" type="button" data-bk-step-up aria-label="Increase seats">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="set-row-info"><strong>Beta release channel</strong><span>Receive early weekly builds before general rollout.</span></div>
+        <div class="set-row-ctrl"><input class="bk-switch" id="s-beta" type="checkbox" aria-label="Join beta channel"></div>
+      </div>
+    </section>
+
+    <section class="set-group" id="team">
+      <div class="set-group-head" style="display: flex; justify-content: space-between; align-items: center;">
+        <div><h2>Team Members</h2><p>Manage roles and pending invitations.</p></div>
+        <button class="bk-btn bk-btn-sm bk-btn-primary" type="button" onclick="bk.toast({title:'Invite link copied',message:'Valid for 48 hours.',variant:'info'})">Invite member</button>
+      </div>
+      <ul class="bk-list-group bk-list-group-flush">
+        <li class="bk-list-item">
+          <span class="bk-avatar bk-avatar-sm bk-avatar-status bk-status-online">ŞH</span>
+          <span class="bk-list-item-body"><span class="bk-list-item-title">Şahan Hasret</span><span class="bk-list-item-text">Owner · joined 2019</span></span>
+          <span class="bk-badge bk-badge-primary bk-badge-sm">Owner</span>
+        </li>
+        <li class="bk-list-item">
+          <span class="bk-avatar bk-avatar-sm bk-avatar-status bk-status-away">MK</span>
+          <span class="bk-list-item-body"><span class="bk-list-item-title">Merve Kaya</span><span class="bk-list-item-text">Maintainer · joined 2021</span></span>
+          <span class="bk-badge bk-badge-sm">Maintainer</span>
+        </li>
+        <li class="bk-list-item">
+          <span class="bk-avatar bk-avatar-sm bk-avatar-status bk-status-offline">EY</span>
+          <span class="bk-list-item-body"><span class="bk-list-item-title">Emre Yıldız</span><span class="bk-list-item-text">Invited · awaiting acceptance</span></span>
+          <button class="bk-btn bk-btn-xs bk-btn-ghost" type="button" onclick="bk.toast({title:'Reminder sent',message:'Invited emre@vira.dev',variant:'info'})">Resend</button>
+        </li>
+      </ul>
+    </section>
+
+    <section class="set-group set-danger" id="danger">
+      <div class="set-group-head">
+        <h2>Danger Zone</h2>
+        <p>Irreversible workspace actions.</p>
+      </div>
+      <div class="set-row">
+        <div class="set-row-info"><strong>Delete this workspace</strong><span>Permanently removes all projects, exports, and audit logs.</span></div>
+        <div class="set-row-ctrl">
+          <button class="bk-btn bk-btn-sm bk-btn-danger" type="button" data-bk-open="#confirm-delete">Delete workspace</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="set-savebar" id="set-savebar" role="status" hidden>
+  <span style="font-size: var(--bk-text-sm); font-weight: var(--bk-weight-semibold);">You have unsaved changes</span>
+  <div style="display: flex; gap: var(--bk-space-2);">
+    <button class="bk-btn bk-btn-sm bk-btn-ghost" type="button" id="set-discard">Discard</button>
+    <button class="bk-btn bk-btn-sm bk-btn-primary" type="button" id="set-save">Save changes</button>
   </div>
 </div>
 
-<footer class="bk-footer">
-  <div class="bk-container">
-  <div class="bk-footer-bottom">
-    <span>Every control on this page is a Bukalemun component. Change the skin and none of them break.</span>
-    <a class="bk-link" href="./index.html">← Back to the gallery</a>
+<dialog class="bk-modal bk-modal-sm" id="confirm-delete" aria-labelledby="cd-t">
+  <div class="bk-modal-header">
+    <div class="bk-modal-icon bk-modal-icon-danger" aria-hidden="true">!</div>
+    <h2 class="bk-modal-title" id="cd-t">Delete workspace?</h2>
   </div>
+  <div class="bk-modal-body" style="display: grid; gap: var(--bk-space-3);">
+    <p class="bk-modal-desc" style="margin: 0;">Type <code class="bk-code-inline">vira-console</code> to confirm deletion. Nine members will lose access immediately.</p>
+    <input class="bk-input" id="cd-input" placeholder="vira-console" aria-label="Confirm workspace name">
   </div>
-</footer>
+  <div class="bk-modal-footer" style="display: flex; gap: var(--bk-space-2); justify-content: flex-end;">
+    <button class="bk-btn bk-btn-ghost" type="button" data-bk-close>Cancel</button>
+    <button class="bk-btn bk-btn-danger" type="button" id="cd-confirm" disabled>Delete workspace</button>
+  </div>
+</dialog>
 
 <div data-demo-dock></div>
 
+<script>
+(function () {
+  var savebar = document.getElementById('set-savebar');
+  var statusBadge = document.getElementById('set-status-badge');
+  var consoleEl = document.getElementById('set-console');
+
+  function markDirty() {
+    savebar.hidden = false;
+    statusBadge.textContent = 'Unsaved';
+    statusBadge.className = 'bk-badge bk-badge-warning bk-badge-dot';
+  }
+  function markClean() {
+    savebar.hidden = true;
+    statusBadge.textContent = 'Synced';
+    statusBadge.className = 'bk-badge bk-badge-success bk-badge-dot';
+  }
+
+  consoleEl.addEventListener('input', markDirty);
+  consoleEl.addEventListener('change', markDirty);
+
+  document.getElementById('set-save').addEventListener('click', function () {
+    markClean();
+    if (window.bk) bk.toast({ title: 'Settings saved', message: 'All workspace preferences updated.', variant: 'success' });
+  });
+  document.getElementById('set-discard').addEventListener('click', function () {
+    markClean();
+    if (window.bk) bk.toast({ title: 'Changes discarded', variant: 'info' });
+  });
+
+  document.getElementById('set-nav').addEventListener('click', function (e) {
+    var link = e.target.closest('.set-nav-link');
+    if (!link) return;
+    document.querySelectorAll('.set-nav-link.is-active').forEach(function (l) { l.classList.remove('is-active'); });
+    link.classList.add('is-active');
+  });
+
+  var cdInput = document.getElementById('cd-input');
+  var cdConfirm = document.getElementById('cd-confirm');
+  cdInput.addEventListener('input', function () {
+    cdConfirm.disabled = cdInput.value.trim() !== 'vira-console';
+  });
+  cdConfirm.addEventListener('click', function () {
+    document.getElementById('confirm-delete').close();
+    cdInput.value = '';
+    cdConfirm.disabled = true;
+    if (window.bk) bk.toast({ title: 'Demo safeguard', message: 'Workspace deletion is disabled in the demo.', variant: 'warning' });
+  });
+})();
+</script>
 </body>
 </html>
