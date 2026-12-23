@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bukalemun — Demo gallery</title>
-<meta name="description" content="Ten complete pages, one markup, fifty visual languages. Every preview below is the live page, not a screenshot.">
+<meta name="description" content="Ten purpose-built interfaces, fifty visual languages. Every preview below is a live interactive page running the real stylesheet.">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
 <!-- The shipping shape: the framework, then one skin. demo.js pulls the
      other forty-nine in after load, so switching stays instant without
@@ -30,11 +30,9 @@
 
 <main>
   <section class="demo-hero">
-    <p class="bk-badge bk-badge-primary bk-badge-outline">Ten pages · Fifty skins · Zero dependencies</p>
-    <h1>The same HTML, wearing fifty different faces.</h1>
-    <p>Every card below is a <strong>live page in an iframe</strong>, not a screenshot — scaled down and
-    running the real stylesheet. Open one and the dock in its corner switches between all fifty skins;
-    the markup underneath never changes. Use the control below to re-dress every preview at once.</p>
+    <p class="bk-badge bk-badge-primary bk-badge-outline">Ten distinct architectures · Fifty skins · Zero dependencies</p>
+    <h1>Ten purpose-built interfaces, wearing fifty different faces.</h1>
+    <p>Each demo below has its own structural grammar — from a 3-pane live messaging shell and a playable arcade cabinet to a magazine masthead and a 3-column docs tree. Every preview is a <strong>live iframe</strong>; re-dress all ten at once below.</p>
   </section>
 
   <div class="demo-controls">
@@ -43,112 +41,149 @@
       <select class="bk-select bk-select-sm" id="preview-skin" data-demo-preview-skin aria-label="Preview skin"></select>
     </div>
     <div class="demo-controls-group">
-      <span class="demo-dock-label">Page</span>
+      <span class="demo-dock-label">Gallery</span>
       <select class="bk-select bk-select-sm" data-bk-style-select aria-label="Gallery skin"></select>
       <button class="bk-btn bk-btn-sm bk-btn-neutral" type="button" data-bk-theme-toggle="Light / dark">◐</button>
     </div>
     <p class="demo-controls-note"><kbd class="bk-kbd bk-kbd-sm">Shift</kbd> + <kbd class="bk-kbd bk-kbd-sm">←</kbd> <kbd class="bk-kbd bk-kbd-sm">→</kbd> cycles skins anywhere</p>
   </div>
 
+  <div class="demo-cats" role="group" aria-label="Filter demos by category">
+    <button class="bk-chip bk-chip-clickable bk-is-active" type="button" data-demo-cat="all" aria-pressed="true">All (10)</button>
+    <button class="bk-chip bk-chip-clickable" type="button" data-demo-cat="workspaces" aria-pressed="false">Workspaces (4)</button>
+    <button class="bk-chip bk-chip-clickable" type="button" data-demo-cat="editorial" aria-pressed="false">Editorial &amp; Brand (3)</button>
+    <button class="bk-chip bk-chip-clickable" type="button" data-demo-cat="commerce" aria-pressed="false">Commerce &amp; Play (3)</button>
+  </div>
+
   <div class="demo-gallery">
 
-    <article class="demo-card">
-      <div class="demo-chrome"><span class="demo-chrome-dots"><i></i><i></i><i></i></span><span class="demo-chrome-url">landing.html — neo-brutalist</span></div>
-      <div class="demo-frame"><iframe src="./landing.html?skin=brutal&amp;mode=dark&amp;chrome=0" title="Landing page preview" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></div>
-      <div class="demo-card-body">
-        <h2><a href="./landing.html">Landing</a></h2>
-        <p>The full marketing stack — hero, feature grid, pricing table, testimonials, FAQ, footer.</p>
-        <div class="demo-card-tags"><span class="bk-badge bk-badge-sm">hero</span><span class="bk-badge bk-badge-sm">pricing</span><span class="bk-badge bk-badge-sm">testimonial</span><span class="bk-badge bk-badge-sm">accordion</span></div>
-      </div>
-    </article>
-
-    <article class="demo-card">
+    <article class="demo-card" data-demo-group="workspaces" data-demo-featured>
       <div class="demo-chrome"><span class="demo-chrome-dots"><i></i><i></i><i></i></span><span class="demo-chrome-url">dashboard.html — terminal</span></div>
       <div class="demo-frame"><iframe src="./dashboard.html?skin=terminal&amp;mode=dark&amp;chrome=0" title="Dashboard preview" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></div>
       <div class="demo-card-body">
-        <h2><a href="./dashboard.html">Dashboard</a></h2>
-        <p>Stat grid, sortable table, timeline, progress rings and toasts under a phosphor CRT.</p>
-        <div class="demo-card-tags"><span class="bk-badge bk-badge-sm">stat</span><span class="bk-badge bk-badge-sm">table</span><span class="bk-badge bk-badge-sm">timeline</span><span class="bk-badge bk-badge-sm">toast</span></div>
+        <div class="demo-card-head">
+          <h2><a href="./dashboard.html">Dashboard</a></h2>
+          <span class="demo-card-arch">Telemetry Rail + KPI Strip</span>
+        </div>
+        <p>Dense analytical workspace with live period switching, token-colored throughput chart, filterable ledger, and edge latency diagnostics.</p>
+        <div class="demo-card-tags"><span class="bk-badge bk-badge-sm">telemetry</span><span class="bk-badge bk-badge-sm">live chart</span><span class="bk-badge bk-badge-sm">sortable table</span><span class="bk-badge bk-badge-sm">timeline</span></div>
       </div>
     </article>
 
-    <article class="demo-card">
-      <div class="demo-chrome"><span class="demo-chrome-dots"><i></i><i></i><i></i></span><span class="demo-chrome-url">docs.html — newsprint</span></div>
-      <div class="demo-frame"><iframe src="./docs.html?skin=paper&amp;mode=light&amp;chrome=0" title="Documentation preview" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></div>
-      <div class="demo-card-body">
-        <h2><a href="./docs.html">Docs</a></h2>
-        <p>Sidebar, table of contents, tabs, syntax-highlighted code frames, callouts, key caps.</p>
-        <div class="demo-card-tags"><span class="bk-badge bk-badge-sm">sidebar</span><span class="bk-badge bk-badge-sm">code</span><span class="bk-badge bk-badge-sm">callout</span><span class="bk-badge bk-badge-sm">kbd</span></div>
-      </div>
-    </article>
-
-    <article class="demo-card">
-      <div class="demo-chrome"><span class="demo-chrome-dots"><i></i><i></i><i></i></span><span class="demo-chrome-url">store.html — claymorphism</span></div>
-      <div class="demo-frame"><iframe src="./store.html?skin=clay&amp;mode=light&amp;chrome=0" title="Store preview" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></div>
-      <div class="demo-card-body">
-        <h2><a href="./store.html">Store</a></h2>
-        <p>Product carousel, choice cards, ratings, reviews and a cart badge that counts.</p>
-        <div class="demo-card-tags"><span class="bk-badge bk-badge-sm">carousel</span><span class="bk-badge bk-badge-sm">choice</span><span class="bk-badge bk-badge-sm">rating</span><span class="bk-badge bk-badge-sm">indicator</span></div>
-      </div>
-    </article>
-
-    <article class="demo-card">
+    <article class="demo-card" data-demo-group="workspaces" data-demo-featured>
       <div class="demo-chrome"><span class="demo-chrome-dots"><i></i><i></i><i></i></span><span class="demo-chrome-url">app.html — glassmorphism</span></div>
       <div class="demo-frame"><iframe src="./app.html?skin=glass&amp;mode=dark&amp;chrome=0" title="Application preview" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></div>
       <div class="demo-card-body">
-        <h2><a href="./app.html">App</a></h2>
-        <p>Kanban board, side drawer, confirm modal, command palette and context menus.</p>
-        <div class="demo-card-tags"><span class="bk-badge bk-badge-sm">drawer</span><span class="bk-badge bk-badge-sm">modal</span><span class="bk-badge bk-badge-sm">cmdk</span><span class="bk-badge bk-badge-sm">menu</span></div>
+        <div class="demo-card-head">
+          <h2><a href="./app.html">App Workspace</a></h2>
+          <span class="demo-card-arch">4-Pane Productivity Shell</span>
+        </div>
+        <p>Icon rail, sprint sidebar, filterable Kanban/list canvas, live task inspector split-pane, command palette, and task creation drawer.</p>
+        <div class="demo-card-tags"><span class="bk-badge bk-badge-sm">split-pane</span><span class="bk-badge bk-badge-sm">kanban</span><span class="bk-badge bk-badge-sm">cmdk</span><span class="bk-badge bk-badge-sm">drawer</span></div>
       </div>
     </article>
 
-    <article class="demo-card">
-      <div class="demo-chrome"><span class="demo-chrome-dots"><i></i><i></i><i></i></span><span class="demo-chrome-url">blog.html — magazine</span></div>
-      <div class="demo-frame"><iframe src="./blog.html?skin=magazine&amp;mode=light&amp;chrome=0" title="Article preview" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></div>
-      <div class="demo-card-body">
-        <h2><a href="./blog.html">Article</a></h2>
-        <p>Long-form editorial — pull quotes, figures, footnotes, author card, related reading.</p>
-        <div class="demo-card-tags"><span class="bk-badge bk-badge-sm">prose</span><span class="bk-badge bk-badge-sm">media</span><span class="bk-badge bk-badge-sm">pagination</span><span class="bk-badge bk-badge-sm">chip</span></div>
-      </div>
-    </article>
-
-    <article class="demo-card">
-      <div class="demo-chrome"><span class="demo-chrome-dots"><i></i><i></i><i></i></span><span class="demo-chrome-url">portfolio.html — film noir</span></div>
-      <div class="demo-frame"><iframe src="./portfolio.html?skin=noir&amp;mode=dark&amp;chrome=0" title="Portfolio preview" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></div>
-      <div class="demo-card-body">
-        <h2><a href="./portfolio.html">Portfolio</a></h2>
-        <p>Gallery grid with a working lightbox, a marquee ticker, case-study cards and stats.</p>
-        <div class="demo-card-tags"><span class="bk-badge bk-badge-sm">lightbox</span><span class="bk-badge bk-badge-sm">marquee</span><span class="bk-badge bk-badge-sm">avatar</span><span class="bk-badge bk-badge-sm">stat</span></div>
-      </div>
-    </article>
-
-    <article class="demo-card">
-      <div class="demo-chrome"><span class="demo-chrome-dots"><i></i><i></i><i></i></span><span class="demo-chrome-url">settings.html — clinical</span></div>
-      <div class="demo-frame"><iframe src="./settings.html?skin=clinical&amp;mode=light&amp;chrome=0" title="Settings preview" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></div>
-      <div class="demo-card-body">
-        <h2><a href="./settings.html">Settings</a></h2>
-        <p>The whole form kit in one place — validation, switches, range, dropzone, tags, OTP, steps.</p>
-        <div class="demo-card-tags"><span class="bk-badge bk-badge-sm">form</span><span class="bk-badge bk-badge-sm">switch</span><span class="bk-badge bk-badge-sm">dropzone</span><span class="bk-badge bk-badge-sm">steps</span></div>
-      </div>
-    </article>
-
-    <article class="demo-card">
+    <article class="demo-card" data-demo-group="workspaces">
       <div class="demo-chrome"><span class="demo-chrome-dots"><i></i><i></i><i></i></span><span class="demo-chrome-url">chat.html — y2k</span></div>
       <div class="demo-frame"><iframe src="./chat.html?skin=y2k&amp;mode=light&amp;chrome=0" title="Chat preview" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></div>
       <div class="demo-card-body">
-        <h2><a href="./chat.html">Chat</a></h2>
-        <p>Conversation list, message bubbles, typing indicator, presence dots and a live composer.</p>
-        <div class="demo-card-tags"><span class="bk-badge bk-badge-sm">chat</span><span class="bk-badge bk-badge-sm">bubble</span><span class="bk-badge bk-badge-sm">status</span><span class="bk-badge bk-badge-sm">popover</span></div>
+        <div class="demo-card-head">
+          <h2><a href="./chat.html">Chat</a></h2>
+          <span class="demo-card-arch">3-Pane Messaging</span>
+        </div>
+        <p>Full-viewport channels &amp; DMs rail, live message stream with clickable reactions, working composer, and toggleable room info drawer.</p>
+        <div class="demo-card-tags"><span class="bk-badge bk-badge-sm">3-pane</span><span class="bk-badge bk-badge-sm">reactions</span><span class="bk-badge bk-badge-sm">live composer</span></div>
       </div>
     </article>
 
-    <article class="demo-card">
+    <article class="demo-card" data-demo-group="commerce">
+      <div class="demo-chrome"><span class="demo-chrome-dots"><i></i><i></i><i></i></span><span class="demo-chrome-url">store.html — claymorphism</span></div>
+      <div class="demo-frame"><iframe src="./store.html?skin=clay&amp;mode=light&amp;chrome=0" title="Store preview" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></div>
+      <div class="demo-card-body">
+        <div class="demo-card-head">
+          <h2><a href="./store.html">Store</a></h2>
+          <span class="demo-card-arch">Editorial Drop + Bag</span>
+        </div>
+        <p>Featured drop hero with custom SVG lighting art, filterable &amp; sortable catalog, specs modal, and live slide-over shopping bag drawer.</p>
+        <div class="demo-card-tags"><span class="bk-badge bk-badge-sm">catalog</span><span class="bk-badge bk-badge-sm">cart drawer</span><span class="bk-badge bk-badge-sm">choice cards</span></div>
+      </div>
+    </article>
+
+    <article class="demo-card" data-demo-group="commerce">
+      <div class="demo-chrome"><span class="demo-chrome-dots"><i></i><i></i><i></i></span><span class="demo-chrome-url">landing.html — neo-brutalist</span></div>
+      <div class="demo-frame"><iframe src="./landing.html?skin=brutal&amp;mode=dark&amp;chrome=0" title="Landing page preview" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></div>
+      <div class="demo-card-body">
+        <div class="demo-card-head">
+          <h2><a href="./landing.html">Landing</a></h2>
+          <span class="demo-card-arch">Split Narrative + Matrix</span>
+        </div>
+        <p>Asymmetric split hero with live token stage, bento architecture story, comparison matrix, monthly/annual pricing toggle, and FAQ.</p>
+        <div class="demo-card-tags"><span class="bk-badge bk-badge-sm">split hero</span><span class="bk-badge bk-badge-sm">comparison</span><span class="bk-badge bk-badge-sm">pricing</span></div>
+      </div>
+    </article>
+
+    <article class="demo-card" data-demo-group="editorial">
+      <div class="demo-chrome"><span class="demo-chrome-dots"><i></i><i></i><i></i></span><span class="demo-chrome-url">blog.html — magazine</span></div>
+      <div class="demo-frame"><iframe src="./blog.html?skin=magazine&amp;mode=light&amp;chrome=0" title="Article preview" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></div>
+      <div class="demo-card-body">
+        <div class="demo-card-head">
+          <h2><a href="./blog.html">Editorial Essay</a></h2>
+          <span class="demo-card-arch">Masthead + Sticky Rail</span>
+        </div>
+        <p>Magazine masthead, scroll reading-progress bar, drop-cap prose with SVG architecture diagram, pull quotes, and font-size reader rail.</p>
+        <div class="demo-card-tags"><span class="bk-badge bk-badge-sm">masthead</span><span class="bk-badge bk-badge-sm">prose</span><span class="bk-badge bk-badge-sm">toc rail</span></div>
+      </div>
+    </article>
+
+    <article class="demo-card" data-demo-group="editorial">
+      <div class="demo-chrome"><span class="demo-chrome-dots"><i></i><i></i><i></i></span><span class="demo-chrome-url">portfolio.html — film noir</span></div>
+      <div class="demo-frame"><iframe src="./portfolio.html?skin=noir&amp;mode=dark&amp;chrome=0" title="Portfolio preview" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></div>
+      <div class="demo-card-body">
+        <div class="demo-card-head">
+          <h2><a href="./portfolio.html">Portfolio</a></h2>
+          <span class="demo-card-arch">Typographic Bento Index</span>
+        </div>
+        <p>Minimal chrome, poster-scale display hero, filterable asymmetric project bento with case-study modals, and typographic client archive.</p>
+        <div class="demo-card-tags"><span class="bk-badge bk-badge-sm">bento</span><span class="bk-badge bk-badge-sm">marquee</span><span class="bk-badge bk-badge-sm">case modal</span></div>
+      </div>
+    </article>
+
+    <article class="demo-card" data-demo-group="workspaces">
+      <div class="demo-chrome"><span class="demo-chrome-dots"><i></i><i></i><i></i></span><span class="demo-chrome-url">settings.html — clinical</span></div>
+      <div class="demo-frame"><iframe src="./settings.html?skin=clinical&amp;mode=light&amp;chrome=0" title="Settings preview" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></div>
+      <div class="demo-card-body">
+        <div class="demo-card-head">
+          <h2><a href="./settings.html">Settings Console</a></h2>
+          <span class="demo-card-arch">Grouped Preference Rows</span>
+        </div>
+        <p>Structured configuration console with sticky category nav, inline switches/OTP/tags/steppers, danger zone guard, and live unsaved save bar.</p>
+        <div class="demo-card-tags"><span class="bk-badge bk-badge-sm">rows</span><span class="bk-badge bk-badge-sm">save bar</span><span class="bk-badge bk-badge-sm">otp</span><span class="bk-badge bk-badge-sm">switch</span></div>
+      </div>
+    </article>
+
+    <article class="demo-card" data-demo-group="editorial">
+      <div class="demo-chrome"><span class="demo-chrome-dots"><i></i><i></i><i></i></span><span class="demo-chrome-url">docs.html — newsprint</span></div>
+      <div class="demo-frame"><iframe src="./docs.html?skin=paper&amp;mode=light&amp;chrome=0" title="Documentation preview" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></div>
+      <div class="demo-card-body">
+        <div class="demo-card-head">
+          <h2><a href="./docs.html">Documentation</a></h2>
+          <span class="demo-card-arch">3-Column Reference</span>
+        </div>
+        <p>Filterable left nav tree, interactive component preview stage, copyable code frames, class reference table, and sticky right TOC.</p>
+        <div class="demo-card-tags"><span class="bk-badge bk-badge-sm">3-col</span><span class="bk-badge bk-badge-sm">nav tree</span><span class="bk-badge bk-badge-sm">code copy</span></div>
+      </div>
+    </article>
+
+    <article class="demo-card" data-demo-group="commerce">
       <div class="demo-chrome"><span class="demo-chrome-dots"><i></i><i></i><i></i></span><span class="demo-chrome-url">arcade.html — pixel art</span></div>
       <div class="demo-frame"><iframe src="./arcade.html?skin=pixelart&amp;mode=dark&amp;chrome=0" title="Arcade preview" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></div>
       <div class="demo-card-body">
-        <h2><a href="./arcade.html">Arcade</a></h2>
-        <p>Leaderboard, health meters, loadout tree, key-cap controls and an achievement wall.</p>
-        <div class="demo-card-tags"><span class="bk-badge bk-badge-sm">meter</span><span class="bk-badge bk-badge-sm">tree</span><span class="bk-badge bk-badge-sm">kbd</span><span class="bk-badge bk-badge-sm">segmented</span></div>
+        <div class="demo-card-head">
+          <h2><a href="./arcade.html">Arcade Cabinet</a></h2>
+          <span class="demo-card-arch">HUD + Playable Mini-Game</span>
+        </div>
+        <p>Telemetry HUD bar, bezel-framed playable reflex mini-game, selectable cartridge rack, high-score leaderboard, and skill loadout tree.</p>
+        <div class="demo-card-tags"><span class="bk-badge bk-badge-sm">playable</span><span class="bk-badge bk-badge-sm">hud</span><span class="bk-badge bk-badge-sm">cartridges</span></div>
       </div>
     </article>
 
@@ -156,7 +191,7 @@
 </main>
 
 <footer class="demo-foot">
-  <span>Ten demos, fifty skins, one stylesheet. No build step, no framework, no dependencies.</span>
+  <span>Ten distinct demos, fifty skins, one token contract. No build step, no framework, no dependencies.</span>
   <span class="demo-foot-end"><a href="../docs/index.html">Documentation</a> · <a href="https://github.com/nickzsche/bukalemun">Source</a></span>
 </footer>
 

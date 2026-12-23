@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bukalemun — Landing demo</title>
+<meta name="description" content="A high-impact marketing narrative built from Bukalemun tokens — split hero with live token preview, asymmetric feature storytelling, comparison table, interactive pricing and FAQ.">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
 <!-- The shipping shape: the framework, then one skin. demo.js pulls the
      other forty-nine in after load, so switching stays instant without
@@ -15,219 +16,395 @@
 <script src="./demo.js"></script>
 <script src="../dist/bukalemun.min.js" defer></script>
 <style>
-  .demo-grid { display: grid; gap: var(--bk-space-5); grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
-  .demo-section { padding-block: var(--bk-space-8); }
+  .land-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bk-space-4);
+    max-inline-size: var(--bk-container-xl);
+    margin-inline: auto;
+    padding: var(--bk-space-4) var(--bk-space-6);
+  }
+  .land-hero {
+    max-inline-size: var(--bk-container-xl);
+    margin-inline: auto;
+    padding: var(--bk-space-8) var(--bk-space-6) var(--bk-space-10);
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+    gap: var(--bk-space-8);
+    align-items: center;
+  }
+  .land-hero h1 {
+    margin: var(--bk-space-3) 0 var(--bk-space-4);
+    font-size: clamp(2.4rem, 5vw, 4.2rem);
+    line-height: 1.05;
+    letter-spacing: var(--bk-tracking-tighter);
+  }
+  .land-hero-lead {
+    margin: 0 0 var(--bk-space-6);
+    font-size: var(--bk-text-lg);
+    color: var(--bk-text-muted);
+    max-inline-size: 46ch;
+  }
+  .land-stage {
+    padding: var(--bk-space-5);
+    border-radius: var(--bk-radius-card);
+    background: var(--bk-surface);
+    border: var(--bk-border-width-strong) var(--bk-border-style) var(--bk-border-strong);
+    box-shadow: var(--bk-shadow-lg);
+    display: grid;
+    gap: var(--bk-space-4);
+  }
+  .land-stage-swatches {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--bk-space-2);
+  }
+  .land-swatch {
+    block-size: 2.5rem;
+    border-radius: var(--bk-radius-sm);
+    border: var(--bk-border-width) var(--bk-border-style) var(--bk-border-strong);
+  }
+  .land-proof-band {
+    border-block: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    background: var(--bk-bg-subtle);
+  }
+  .land-proof-inner {
+    max-inline-size: var(--bk-container-xl);
+    margin-inline: auto;
+    padding: var(--bk-space-5) var(--bk-space-6);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--bk-space-4);
+  }
+  .land-proof-num {
+    font-family: var(--bk-font-display);
+    font-size: var(--bk-text-3xl);
+    font-weight: var(--bk-weight-bold);
+    line-height: 1;
+  }
+  .land-proof-lbl { font-size: var(--bk-text-xs); color: var(--bk-text-muted); margin-block-start: var(--bk-space-1); }
+
+  .land-section {
+    max-inline-size: var(--bk-container-xl);
+    margin-inline: auto;
+    padding: var(--bk-space-10) var(--bk-space-6);
+  }
+  /* Asymmetric storytelling bento */
+  .land-story {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--bk-space-5);
+  }
+  .land-story-wide { grid-column: span 7; }
+  .land-story-narrow { grid-column: span 5; }
+  .land-story-half { grid-column: span 6; }
+
+  .land-quote-band {
+    padding: var(--bk-space-8) var(--bk-space-6);
+    border-radius: var(--bk-radius-card);
+    background: var(--bk-surface);
+    border: var(--bk-border-width) var(--bk-border-style) var(--bk-border-strong);
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr);
+    gap: var(--bk-space-6);
+    align-items: center;
+  }
+  .land-quote-text {
+    margin: 0;
+    font-family: var(--bk-font-display);
+    font-size: clamp(1.35rem, 2.4vw, 2rem);
+    line-height: var(--bk-leading-snug);
+  }
+  .land-cta-band {
+    background: var(--bk-primary);
+    color: var(--bk-on-primary);
+    padding: var(--bk-space-10) var(--bk-space-6);
+    text-align: center;
+  }
+  .land-cta-band h2 { margin: 0 0 var(--bk-space-3); font-size: clamp(1.8rem, 3.5vw, 3rem); color: var(--bk-on-primary); }
+  .land-cta-band p { margin: 0 auto var(--bk-space-5); max-inline-size: 44ch; opacity: 0.9; }
+
+  @media (max-width: 64rem) {
+    .land-hero { grid-template-columns: 1fr; }
+    .land-story-wide, .land-story-narrow, .land-story-half { grid-column: span 12; }
+    .land-quote-band { grid-template-columns: 1fr; }
+    .land-proof-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 </style>
 </head>
 <body>
 
-<nav class="bk-navbar bk-navbar-sticky">
-  <a class="bk-navbar-brand" href="#">Bukalemun</a>
-  <div class="bk-navbar-nav">
-    <a class="bk-nav-link" href="#features">Features</a>
+<header class="land-nav">
+  <a class="bk-navbar-brand" href="./index.html">BUKALEMUN</a>
+  <nav style="display: flex; gap: var(--bk-space-5); font-size: var(--bk-text-sm);" aria-label="Primary">
+    <a class="bk-nav-link" href="#story">Architecture</a>
+    <a class="bk-nav-link" href="#compare">Compare</a>
     <a class="bk-nav-link" href="#pricing">Pricing</a>
     <a class="bk-nav-link" href="#faq">FAQ</a>
-  </div>
-  <div class="bk-navbar-end">
-    <a class="bk-btn bk-btn-primary bk-btn-sm" href="#pricing">Get started</a>
-  </div>
-</nav>
-
-<header class="bk-hero">
-  <h1 class="bk-hero-title">Interfaces that <span class="bk-hero-title-accent">change faces</span>, not frameworks</h1>
-  <p class="bk-hero-sub">One markup, one class list, one JavaScript file — wearing fifty completely
-  different design languages. Flip one attribute and the whole page repaints itself.</p>
-  <div class="bk-hero-actions">
-    <a class="bk-btn bk-btn-primary bk-btn-lg" href="#pricing">Start free</a>
-    <a class="bk-btn bk-btn-outline bk-btn-lg" href="#faq">Why Bukalemun?</a>
-  </div>
-  <div class="bk-hero-meta">
-    <span class="bk-badge">Zero dependencies</span>
-    <span class="bk-badge">50 skins, light + dark</span>
-    <span class="bk-badge">MIT licensed</span>
+  </nav>
+  <div style="display: flex; gap: var(--bk-space-2);">
+    <a class="bk-btn bk-btn-sm bk-btn-ghost" href="../docs/index.html">Docs</a>
+    <a class="bk-btn bk-btn-sm bk-btn-primary" href="#pricing">Start free</a>
   </div>
 </header>
 
-<main class="bk-container">
+<main>
+  <section class="land-hero">
+    <div>
+      <span class="bk-badge bk-badge-primary bk-badge-outline">Zero-dependency CSS + JS framework</span>
+      <h1>Change the <span class="bk-hero-title-accent">visual language</span>, never the markup.</h1>
+      <p class="land-hero-lead">One semantic HTML skeleton wearing 50 contrast-audited aesthetics — from neo-brutalist to clinical, terminal to risograph. Flip one root attribute and repaint an entire product.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: var(--bk-space-3); margin-block-end: var(--bk-space-5);">
+        <a class="bk-btn bk-btn-primary bk-btn-lg" href="#pricing">Install in 30 seconds</a>
+        <button class="bk-btn bk-btn-outline bk-btn-lg" type="button" onclick="bk.theme.random()">Shuffle skin ⁂</button>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: var(--bk-space-2); align-items: center;">
+        <span class="bk-subtle bk-text-xs">Try live:</span>
+        <button class="bk-chip bk-chip-clickable" type="button" onclick="bk.theme.setStyle('brutal')">Brutal</button>
+        <button class="bk-chip bk-chip-clickable" type="button" onclick="bk.theme.setStyle('swiss')">Swiss</button>
+        <button class="bk-chip bk-chip-clickable" type="button" onclick="bk.theme.setStyle('vapor')">Vapor</button>
+        <button class="bk-chip bk-chip-clickable" type="button" onclick="bk.theme.setStyle('paper')">Paper</button>
+      </div>
+    </div>
 
-  <section id="features" class="demo-section">
-    <h2>Everything speaks token</h2>
-    <p class="bk-hero-sub" style="margin-block-end: var(--bk-space-6);">Components never name a colour,
-    a radius or a shadow — skins do. That is the whole trick.</p>
-    <div class="demo-grid">
-      <div class="bk-card">
-        <div class="bk-card-body">
-          <span class="bk-badge bk-badge-primary">Tokens</span>
-          <h3 class="bk-card-title">One contract, fifty voices</h3>
-          <p class="bk-card-text">Semantic roles like surface, text and primary are the only vocabulary
-          a component is allowed to read. Skins rewrite the roles, not the rules.</p>
-        </div>
+    <div class="land-stage" aria-label="Live token preview">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span class="bk-badge bk-badge-success bk-badge-dot">Live token contract</span>
+        <code class="bk-code-inline" id="land-active-attr">data-bk-style="brutal"</code>
       </div>
-      <div class="bk-card">
-        <div class="bk-card-body">
-          <span class="bk-badge bk-badge-success">Pure CSS</span>
-          <h3 class="bk-card-title">Works with JavaScript off</h3>
-          <p class="bk-card-text">Every visual piece is a stylesheet. The runtime only adds behaviour:
-          dialogs, tabs, toasts, tables. Delete it and the page still looks right.</p>
-        </div>
+      <div class="land-stage-swatches">
+        <div class="land-swatch" style="background: var(--bk-primary);" title="--bk-primary"></div>
+        <div class="land-swatch" style="background: var(--bk-secondary);" title="--bk-secondary"></div>
+        <div class="land-swatch" style="background: var(--bk-surface-2);" title="--bk-surface-2"></div>
+        <div class="land-swatch" style="background: var(--bk-text);" title="--bk-text"></div>
       </div>
-      <div class="bk-card">
-        <div class="bk-card-body">
-          <span class="bk-badge bk-badge-info">33 KB</span>
-          <h3 class="bk-card-title">Base plus one skin</h3>
-          <p class="bk-card-text">Ship the core and a single skin, gzipped, and you are done.
-          The full fifty-skin bundle exists for playgrounds, not payloads.</p>
+      <div class="bk-code-frame">
+        <div class="bk-code-head"><span class="bk-code-dots"><i></i><i></i><i></i></span><span>index.html</span><button class="bk-code-copy" type="button" data-bk-copy="#land-snippet">Copy</button></div>
+        <pre class="bk-code"><code id="land-snippet">&lt;html data-bk-style="brutal" data-bk-theme="dark"&gt;
+&lt;link rel="stylesheet" href="bukalemun.base.min.css"&gt;
+&lt;link rel="stylesheet" href="styles/brutal.min.css"&gt;</code></pre>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--bk-space-2);">
+        <span class="bk-subtle bk-text-xs">Base + 1 skin: ~33 KB gzipped</span>
+        <button class="bk-btn bk-btn-xs bk-btn-outline" type="button" onclick="bk.theme.toggle()">Flip light/dark</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="land-proof-band" aria-label="Framework metrics">
+    <div class="land-proof-inner">
+      <div><div class="land-proof-num">50</div><div class="land-proof-lbl">Distinct visual skins (light + dark)</div></div>
+      <div><div class="land-proof-num">21,442</div><div class="land-proof-lbl">WCAG contrast pairs audited in CI</div></div>
+      <div><div class="land-proof-num">0</div><div class="land-proof-lbl">Build steps or runtime dependencies</div></div>
+      <div><div class="land-proof-num">33 KB</div><div class="land-proof-lbl">Base stylesheet + single skin gzipped</div></div>
+    </div>
+  </section>
+
+  <section class="land-section" id="story">
+    <div style="margin-block-end: var(--bk-space-6);">
+      <p class="bk-eyebrow">Architecture</p>
+      <h2 style="margin: var(--bk-space-1) 0 0; font-size: var(--bk-text-3xl);">Built on one stubborn rule</h2>
+    </div>
+
+    <div class="land-story">
+      <article class="bk-card land-story-wide">
+        <div class="bk-card-body" style="display: grid; gap: var(--bk-space-3);">
+          <span class="bk-badge bk-badge-primary" style="justify-self: start;">01 · Strict Token Contract</span>
+          <h3 class="bk-card-title" style="font-size: var(--bk-text-2xl);">No component may name a colour, radius, or shadow.</h3>
+          <p class="bk-card-text">Every button, modal, table, and switch only reads semantic CSS variables. Because the contract is enforced in CI, adding a new component automatically works across all 50 aesthetics on day one.</p>
+        </div>
+      </article>
+
+      <article class="bk-card bk-card-inset land-story-narrow">
+        <div class="bk-card-body" style="display: grid; gap: var(--bk-space-3);">
+          <span class="bk-badge bk-badge-success" style="justify-self: start;">02 · Progressive JS</span>
+          <h3 class="bk-card-title">Works with JavaScript disabled</h3>
+          <p class="bk-card-text">Visual styling is 100% CSS. The tiny vanilla JS runtime only wires modals, drawers, tabs, sorting, and theme persistence.</p>
+        </div>
+      </article>
+
+      <article class="bk-card land-story-half">
+        <div class="bk-card-body" style="display: grid; gap: var(--bk-space-3);">
+          <span class="bk-badge bk-badge-info" style="justify-self: start;">03 · Ship One Skin</span>
+          <h3 class="bk-card-title">Pay only for what your users see</h3>
+          <p class="bk-card-text">Load <code class="bk-code-inline">bukalemun.base.min.css</code> plus a single skin file. Multi-skin switching is optional and lazy-loaded on demand.</p>
+        </div>
+      </article>
+
+      <article class="bk-card land-story-half">
+        <div class="bk-card-body" style="display: grid; gap: var(--bk-space-3);">
+          <span class="bk-badge bk-badge-warning" style="justify-self: start;">04 · Automated Contrast</span>
+          <h3 class="bk-card-title">Palette lockfiles that never drift</h3>
+          <p class="bk-card-text">Every light, dark, warm, and cool accent combination is snapshot-locked and verified against WCAG AA before merge.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="land-section" id="compare" style="padding-block-start: 0;">
+    <div style="margin-block-end: var(--bk-space-5);">
+      <p class="bk-eyebrow">Comparison</p>
+      <h2 style="margin: var(--bk-space-1) 0 0; font-size: var(--bk-text-3xl);">Why teams switch</h2>
+    </div>
+    <div class="bk-card">
+      <div class="bk-table-wrap">
+        <table class="bk-table bk-table-striped">
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th>Bukalemun</th>
+              <th>Utility-first CSS</th>
+              <th>Component Kits</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Rebrand via 1 HTML attribute</td><td><span class="bk-badge bk-badge-success bk-badge-sm">Built-in (50 skins)</span></td><td>Manual token rewrite</td><td>Theme object overrides</td></tr>
+            <tr><td>Build step required</td><td><span class="bk-badge bk-badge-success bk-badge-sm">None</span></td><td>PostCSS / CLI required</td><td>Bundler + framework</td></tr>
+            <tr><td>WCAG AA contrast verification</td><td><span class="bk-badge bk-badge-success bk-badge-sm">Automated in CI</span></td><td>Manual</td><td>Manual</td></tr>
+            <tr><td>Zero runtime dependencies</td><td><span class="bk-badge bk-badge-success bk-badge-sm">Vanilla CSS + JS</span></td><td>CSS only</td><td>React / Vue lock-in</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="land-section" style="padding-block-start: 0;">
+    <div class="land-quote-band">
+      <blockquote class="land-quote-text">“We reskinned an entire dashboard suite from neo-brutalist to clinical for a hospital client. One attribute. The design review took longer than the migration.”</blockquote>
+      <div style="display: flex; align-items: center; gap: var(--bk-space-3);">
+        <span class="bk-avatar bk-avatar-lg bk-avatar-primary">MK</span>
+        <div>
+          <strong>Mara Kessler</strong><br>
+          <span class="bk-subtle bk-text-sm">Design Lead, Fieldnote</span>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="pricing" class="demo-section">
-    <h2>Pricing</h2>
-    <p class="bk-hero-sub" style="margin-block-end: var(--bk-space-6);">Same component tree on every
-    tier — only the tokens differ. Sound familiar?</p>
+  <section class="land-section" id="pricing" style="padding-block-start: 0;">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--bk-space-4); margin-block-end: var(--bk-space-6);">
+      <div>
+        <p class="bk-eyebrow">Pricing</p>
+        <h2 style="margin: var(--bk-space-1) 0 0; font-size: var(--bk-text-3xl);">Open source core, studio support</h2>
+      </div>
+      <div class="bk-segmented bk-segmented-sm" role="group" aria-label="Billing interval" id="billing-toggle">
+        <button class="bk-segmented-item bk-is-active" type="button" data-billing="monthly" aria-pressed="true">Monthly</button>
+        <button class="bk-segmented-item" type="button" data-billing="annual" aria-pressed="false">Annual (−20%)</button>
+      </div>
+    </div>
+
     <div class="bk-pricing">
       <div class="bk-pricing-plan">
         <h3 class="bk-pricing-name">Hobby</h3>
-        <div class="bk-pricing-price">
-          <span class="bk-pricing-amount">$0</span>
-          <span class="bk-pricing-period">/ forever</span>
-        </div>
-        <p class="bk-pricing-desc">For side projects and quick prototypes.</p>
+        <div class="bk-pricing-price"><span class="bk-pricing-amount" data-price-m="$0" data-price-a="$0">$0</span><span class="bk-pricing-period">/ forever</span></div>
+        <p class="bk-pricing-desc">MIT licensed for personal &amp; open-source apps.</p>
         <ul class="bk-pricing-feats">
-          <li class="bk-pricing-feat">All 50 skins</li>
-          <li class="bk-pricing-feat">Unlimited personal projects</li>
-          <li class="bk-pricing-feat">Community support</li>
+          <li class="bk-pricing-feat">All 50 skins + light &amp; dark</li>
+          <li class="bk-pricing-feat">Unlimited projects</li>
+          <li class="bk-pricing-feat">CDN &amp; npm packages</li>
           <li class="bk-pricing-feat bk-pricing-feat-off">Custom skin audits</li>
         </ul>
-        <div class="bk-pricing-actions">
-          <button class="bk-btn bk-btn-outline" type="button">Download</button>
-        </div>
+        <div class="bk-pricing-actions"><button class="bk-btn bk-btn-outline" type="button" onclick="bk.toast({title:'npm install bukalemun',message:'Ready in your terminal.',variant:'info'})">Download</button></div>
       </div>
+
       <div class="bk-pricing-plan bk-pricing-plan-featured">
-        <h3 class="bk-pricing-name">Studio <span class="bk-badge bk-badge-primary">Most popular</span></h3>
-        <div class="bk-pricing-price">
-          <span class="bk-pricing-amount">$19</span>
-          <span class="bk-pricing-period">/ month</span>
-        </div>
-        <p class="bk-pricing-desc">For teams shipping real products.</p>
+        <h3 class="bk-pricing-name">Studio <span class="bk-badge bk-badge-primary">Popular</span></h3>
+        <div class="bk-pricing-price"><span class="bk-pricing-amount" data-price-m="$19" data-price-a="$15">$19</span><span class="bk-pricing-period">/ month</span></div>
+        <p class="bk-pricing-desc">For product teams shipping multi-brand apps.</p>
         <ul class="bk-pricing-feats">
           <li class="bk-pricing-feat">Everything in Hobby</li>
-          <li class="bk-pricing-feat">Contrast-audited dark palettes</li>
-          <li class="bk-pricing-feat">Priority issues on GitHub</li>
-          <li class="bk-pricing-feat">TypeScript declarations</li>
+          <li class="bk-pricing-feat">Custom contrast audit scripts</li>
+          <li class="bk-pricing-feat">Priority GitHub support</li>
+          <li class="bk-pricing-feat">TypeScript token declarations</li>
         </ul>
-        <div class="bk-pricing-actions">
-          <button class="bk-btn bk-btn-primary" type="button">Start trial</button>
-        </div>
+        <div class="bk-pricing-actions"><button class="bk-btn bk-btn-primary" type="button" onclick="bk.toast({title:'Studio trial started',message:'Welcome aboard.',variant:'success'})">Start 14-day trial</button></div>
       </div>
+
       <div class="bk-pricing-plan">
         <h3 class="bk-pricing-name">Agency</h3>
-        <div class="bk-pricing-price">
-          <span class="bk-pricing-amount">$49</span>
-          <span class="bk-pricing-period">/ month</span>
-        </div>
-        <p class="bk-pricing-desc">For client work at volume.</p>
+        <div class="bk-pricing-price"><span class="bk-pricing-amount" data-price-m="$49" data-price-a="$39">$49</span><span class="bk-pricing-period">/ month</span></div>
+        <p class="bk-pricing-desc">For studios delivering client systems at scale.</p>
         <ul class="bk-pricing-feats">
           <li class="bk-pricing-feat">Everything in Studio</li>
           <li class="bk-pricing-feat">Unlimited client seats</li>
-          <li class="bk-pricing-feat">Custom skin commissioning</li>
-          <li class="bk-pricing-feat bk-pricing-feat-off">White-glove migration</li>
+          <li class="bk-pricing-feat">Commissioned bespoke skins</li>
+          <li class="bk-pricing-feat">Direct migration pairing</li>
         </ul>
-        <div class="bk-pricing-actions">
-          <button class="bk-btn bk-btn-outline" type="button">Contact us</button>
-        </div>
+        <div class="bk-pricing-actions"><button class="bk-btn bk-btn-outline" type="button" onclick="bk.toast({title:'Agency inquiry',message:'We reply within 1 business day.',variant:'info'})">Contact us</button></div>
       </div>
     </div>
   </section>
 
-  <section class="demo-section">
-    <h2>Word of mouth</h2>
-    <div class="demo-grid" style="margin-block-start: var(--bk-space-6);">
-      <figure class="bk-testimonial">
-        <blockquote class="bk-testimonial-quote">We reskinned an entire dashboard suite from neo-brutalist
-        to clinical for a hospital client. One attribute. The design review took longer than the migration.</blockquote>
-        <figcaption class="bk-testimonial-author">
-          <span class="bk-avatar bk-avatar-primary">MK</span>
-          <span class="bk-testimonial-meta">
-            <span class="bk-testimonial-name">Mara Kessler</span>
-            <span class="bk-testimonial-role">Design lead, Fieldnote</span>
-          </span>
-        </figcaption>
-      </figure>
-      <figure class="bk-testimonial">
-        <blockquote class="bk-testimonial-quote">The token contract is stricter than my own design system,
-        and that is exactly why I trust it. Sixty components, zero hardcoded colours. Obsessive in the good way.</blockquote>
-        <figcaption class="bk-testimonial-author">
-          <span class="bk-avatar">AR</span>
-          <span class="bk-testimonial-meta">
-            <span class="bk-testimonial-name">Aydin Rahman</span>
-            <span class="bk-testimonial-role">Frontend engineer, freelance</span>
-          </span>
-        </figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section id="faq" class="demo-section">
-    <h2>FAQ</h2>
-    <div class="bk-accordion" style="margin-block-start: var(--bk-space-5);">
+  <section class="land-section" id="faq" style="padding-block-start: 0;">
+    <h2 style="margin: 0 0 var(--bk-space-5); font-size: var(--bk-text-2xl);">Frequently asked</h2>
+    <div class="bk-accordion">
       <details class="bk-accordion-item">
-        <summary class="bk-accordion-trigger">Do skins change layout or only looks?</summary>
-        <div class="bk-accordion-panel"><p>Looks only. Spacing scales, type and motion are tier-one
-        primitives every skin inherits, so your layout survives the switch intact.</p></div>
+        <summary class="bk-accordion-trigger">Do skins change layout or only visual styling?</summary>
+        <div class="bk-accordion-panel"><p>Visual styling only. Spacing scales and layout primitives stay stable so switching skins never breaks your page geometry.</p></div>
       </details>
       <details class="bk-accordion-item">
-        <summary class="bk-accordion-trigger">Can I ship just one skin?</summary>
-        <div class="bk-accordion-panel"><p>Yes. Load the base bundle plus a single skin file —
-        roughly 33 KB gzipped all together.</p></div>
+        <summary class="bk-accordion-trigger">Can I ship just one skin in production?</summary>
+        <div class="bk-accordion-panel"><p>Yes — that is the recommended setup. Load the base bundle plus one skin (~33 KB gzipped total).</p></div>
       </details>
       <details class="bk-accordion-item">
-        <summary class="bk-accordion-trigger">How is dark mode handled?</summary>
-        <div class="bk-accordion-panel"><p>Every skin ships a light and a dark palette, both
-        contrast-audited against WCAG targets. Toggle with one attribute or one function call.</p></div>
-      </details>
-      <details class="bk-accordion-item">
-        <summary class="bk-accordion-trigger">What if I disagree with a knob?</summary>
-        <div class="bk-accordion-panel"><p>Every component reads tier-three knobs you can override —
-        button radius, card shadow, badge transform. Restyle without forking.</p></div>
+        <summary class="bk-accordion-trigger">How is dark mode handled across all 50 skins?</summary>
+        <div class="bk-accordion-panel"><p>Every skin defines both light and dark palettes, each contrast-audited against WCAG AA targets in CI.</p></div>
       </details>
     </div>
   </section>
 
-  <section class="demo-section">
-    <div class="bk-hero bk-hero-panel">
-      <h2 class="bk-hero-title">Repaint your next project in one line</h2>
-      <div class="bk-hero-actions">
-        <a class="bk-btn bk-btn-primary bk-btn-lg" href="#pricing">Start free</a>
-        <button class="bk-btn bk-btn-outline bk-btn-lg" type="button" onclick="bk.theme.random()">Surprise me</button>
-      </div>
+  <section class="land-cta-band">
+    <h2>Repaint your next interface in one line.</h2>
+    <p>Drop in the base stylesheet and pick any of the 50 skins — or let your users switch live.</p>
+    <div style="display: flex; justify-content: center; gap: var(--bk-space-3); flex-wrap: wrap;">
+      <a class="bk-btn bk-btn-lg bk-btn-neutral" href="./index.html">Explore all 10 demos</a>
+      <button class="bk-btn bk-btn-lg bk-btn-outline" type="button" style="color: var(--bk-on-primary); border-color: var(--bk-on-primary);" onclick="bk.theme.random()">Surprise me ⁂</button>
     </div>
   </section>
-
 </main>
 
 <footer class="bk-footer">
   <div class="bk-container">
-  <div class="bk-footer-grid">
-    <div>
-      <h4 class="bk-footer-title">Bukalemun</h4>
-      <p class="bk-card-text">A CSS framework with fifty faces.</p>
+    <div class="bk-footer-bottom">
+      <span>Bukalemun — MIT licensed. Zero dependencies.</span>
+      <a class="bk-link" href="./index.html">← Back to gallery</a>
     </div>
-    <div>
-      <h4 class="bk-footer-title">Project</h4>
-      <div class="bk-footer-links"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>
-    </div>
-    <div>
-      <h4 class="bk-footer-title">Elsewhere</h4>
-      <div class="bk-footer-links"><a href="https://github.com/nickzsche/bukalemun">GitHub</a><a href="https://www.npmjs.com/package/bukalemun">npm</a></div>
-    </div>
-  </div>
-  <div class="bk-footer-bottom">MIT licensed. No cookies, no tracking, no lorem ipsum.</div>
   </div>
 </footer>
 
 <div data-demo-dock></div>
 
+<script>
+(function () {
+  var billing = document.getElementById('billing-toggle');
+  if (billing) {
+    billing.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-billing]');
+      if (!btn) return;
+      var mode = btn.getAttribute('data-billing');
+      billing.querySelectorAll('[data-billing]').forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('bk-is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      document.querySelectorAll('[data-price-m]').forEach(function (el) {
+        el.textContent = mode === 'annual' ? el.getAttribute('data-price-a') : el.getAttribute('data-price-m');
+      });
+    });
+  }
+
+  document.addEventListener('bk:ready', function () {
+    if (!window.bk) return;
+    var label = document.getElementById('land-active-attr');
+    var sync = function (st) {
+      if (label) label.textContent = 'data-bk-style="' + st.style + '"';
+    };
+    sync(bk.theme.get());
+    bk.theme.onChange(sync);
+  });
+})();
+</script>
 </body>
 </html>

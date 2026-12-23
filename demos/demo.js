@@ -182,6 +182,26 @@
         f.src = url.pathname + url.search;
       });
     });
+
+    var catButtons = [].slice.call(document.querySelectorAll('[data-demo-cat]'));
+    var cards = [].slice.call(document.querySelectorAll('.demo-card[data-demo-group]'));
+    if (catButtons.length && cards.length) {
+      catButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var cat = btn.getAttribute('data-demo-cat');
+          catButtons.forEach(function (b) {
+            var active = b === btn;
+            b.classList.toggle('bk-is-active', active);
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+          cards.forEach(function (card) {
+            var show = cat === 'all' || card.getAttribute('data-demo-group') === cat;
+            card.hidden = !show;
+          });
+          scalePreviews();
+        });
+      });
+    }
   }
 
   /* --- wiring ------------------------------------------------------------ */

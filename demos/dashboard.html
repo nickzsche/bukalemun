@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bukalemun — Dashboard demo</title>
+<meta name="description" content="A data-dense operational telemetry dashboard built from Bukalemun tokens — compact KPI strip, live period switching, SVG throughput chart, filterable ledger and incident feed.">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
 <!-- The shipping shape: the framework, then one skin. demo.js pulls the
      other forty-nine in after load, so switching stays instant without
@@ -15,147 +16,517 @@
 <script src="./demo.js"></script>
 <script src="../dist/bukalemun.min.js" defer></script>
 <style>
-  .demo-grid { display: grid; gap: var(--bk-space-5); grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
-  .demo-cols { display: grid; gap: var(--bk-space-5); grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
-  @media (max-width: 60rem) { .demo-cols { grid-template-columns: minmax(0, 1fr); } }
-  .demo-topbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bk-space-3); justify-content: space-between; margin-block-end: var(--bk-space-5); }
+  .dash-shell {
+    display: grid;
+    grid-template-columns: 14.5rem minmax(0, 1fr);
+    min-block-size: 100vh;
+  }
+  .dash-rail {
+    display: flex;
+    flex-direction: column;
+    border-inline-end: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    background: var(--bk-bg-subtle);
+    padding: var(--bk-space-4) var(--bk-space-3);
+    gap: var(--bk-space-4);
+  }
+  .dash-brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: var(--bk-space-2);
+    font-family: var(--bk-font-mono);
+    font-weight: var(--bk-weight-bold);
+    letter-spacing: var(--bk-label-tracking);
+    text-transform: uppercase;
+    font-size: var(--bk-text-sm);
+    color: var(--bk-text);
+    text-decoration: none;
+  }
+  .dash-rail-nav { display: flex; flex-direction: column; gap: var(--bk-space-1); }
+  .dash-rail-label {
+    padding: var(--bk-space-2) var(--bk-space-2) var(--bk-space-1);
+    font-size: var(--bk-text-2xs);
+    text-transform: uppercase;
+    letter-spacing: var(--bk-tracking-wider);
+    color: var(--bk-text-subtle);
+  }
+  .dash-rail-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--bk-space-2) var(--bk-space-3);
+    border-radius: var(--bk-radius-field);
+    color: var(--bk-text-muted);
+    text-decoration: none;
+    font-size: var(--bk-text-sm);
+    transition: var(--bk-transition);
+  }
+  .dash-rail-link:hover { background: var(--bk-surface); color: var(--bk-text); }
+  .dash-rail-link.is-current {
+    background: var(--bk-primary-soft);
+    color: var(--bk-text);
+    font-weight: var(--bk-weight-semibold);
+  }
+  .dash-rail-foot {
+    margin-block-start: auto;
+    padding: var(--bk-space-3);
+    border-radius: var(--bk-radius-md);
+    border: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    background: var(--bk-surface);
+    font-size: var(--bk-text-xs);
+    display: grid;
+    gap: var(--bk-space-2);
+  }
+  .dash-main {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    padding-block-end: var(--bk-space-16);
+  }
+  .dash-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bk-space-3);
+    padding: var(--bk-space-3) var(--bk-space-5);
+    border-block-end: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    background: var(--bk-surface);
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 30;
+  }
+  .dash-title-group { display: flex; align-items: center; gap: var(--bk-space-3); }
+  .dash-title-group h1 { margin: 0; font-size: var(--bk-text-lg); line-height: var(--bk-leading-tight); }
+  .dash-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bk-space-2); }
+
+  /* Compact flush metric strip */
+  .dash-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-block-end: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    background: var(--bk-bg-subtle);
+  }
+  .dash-kpi {
+    padding: var(--bk-space-4) var(--bk-space-5);
+    border-inline-end: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    display: grid;
+    gap: var(--bk-space-1);
+  }
+  .dash-kpi:last-child { border-inline-end: 0; }
+  .dash-kpi-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--bk-text-xs);
+    color: var(--bk-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--bk-tracking-wide);
+  }
+  .dash-kpi-val {
+    font-family: var(--bk-font-mono);
+    font-size: var(--bk-text-2xl);
+    font-weight: var(--bk-weight-bold);
+    line-height: var(--bk-leading-tight);
+    color: var(--bk-text);
+  }
+  .dash-kpi-sub { font-size: var(--bk-text-xs); color: var(--bk-text-muted); }
+
+  /* Asymmetric workspace grid */
+  .dash-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(18rem, 1fr);
+    gap: var(--bk-space-4);
+    padding: var(--bk-space-4) var(--bk-space-5);
+    align-items: start;
+  }
+  .dash-stack { display: grid; gap: var(--bk-space-4); min-inline-size: 0; }
+
+  /* Token-driven SVG bar chart */
+  .dash-chart-panel {
+    background: var(--bk-surface);
+    border: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    border-radius: var(--bk-radius-card);
+    padding: var(--bk-space-4) var(--bk-space-5);
+    display: grid;
+    gap: var(--bk-space-3);
+  }
+  .dash-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bk-space-2);
+  }
+  .dash-panel-head h2 { margin: 0; font-size: var(--bk-text-md); }
+  .dash-bars {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--bk-space-2);
+    align-items: end;
+    block-size: 9.5rem;
+    padding-block-start: var(--bk-space-3);
+    border-block-end: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+  }
+  .dash-bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    block-size: 100%;
+    gap: var(--bk-space-1);
+  }
+  .dash-bar {
+    inline-size: 100%;
+    border-radius: var(--bk-radius-xs) var(--bk-radius-xs) 0 0;
+    background: var(--bk-primary);
+    transition: block-size var(--bk-dur-base) var(--bk-ease), opacity var(--bk-dur-fast) var(--bk-ease);
+    min-block-size: 0.35rem;
+  }
+  .dash-bar.is-muted { background: var(--bk-surface-3); border: var(--bk-border-width) var(--bk-border-style) var(--bk-border-strong); }
+  .dash-bar-lbl { font-family: var(--bk-font-mono); font-size: var(--bk-text-2xs); color: var(--bk-text-subtle); }
+
+  .dash-region-row {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr auto;
+    align-items: center;
+    gap: var(--bk-space-3);
+    font-size: var(--bk-text-xs);
+  }
+  .dash-region-code { font-family: var(--bk-font-mono); font-weight: var(--bk-weight-semibold); }
+  .dash-region-ms { font-family: var(--bk-font-mono); color: var(--bk-text-muted); }
+
+  .dash-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bk-space-2);
+    padding: var(--bk-space-3) var(--bk-space-4);
+    border-block-end: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+  }
+  .dash-mobile-nav { display: none; }
+
+  @media (max-width: 68rem) {
+    .dash-workspace { grid-template-columns: minmax(0, 1fr); }
+    .dash-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dash-kpi:nth-child(2) { border-inline-end: 0; }
+    .dash-kpi:nth-child(1), .dash-kpi:nth-child(2) { border-block-end: var(--bk-border-width) var(--bk-border-style) var(--bk-border); }
+  }
+  @media (max-width: 52rem) {
+    .dash-shell { grid-template-columns: 1fr; }
+    .dash-rail { display: none; }
+    .dash-rail.is-open { display: flex; border-inline-end: 0; border-block-end: var(--bk-border-width) var(--bk-border-style) var(--bk-border); }
+    .dash-mobile-nav { display: inline-flex; }
+  }
 </style>
 </head>
 <body>
 
-<div class="bk-sidebar-layout">
+<div class="dash-shell">
 
-  <aside class="bk-sidebar bk-sidebar-sticky">
-    <div class="bk-sidebar-title">Opsdeck</div>
-    <div class="bk-sidebar-section">Overview</div>
-    <a class="bk-sidebar-link bk-is-active" href="#">Orders <span class="bk-sidebar-link-badge bk-badge bk-badge-primary">24</span></a>
-    <a class="bk-sidebar-link" href="#">Customers</a>
-    <a class="bk-sidebar-link" href="#">Refunds</a>
-    <div class="bk-sidebar-section">Manage</div>
-    <a class="bk-sidebar-link" href="#">Products</a>
-    <a class="bk-sidebar-link" href="#">Payouts</a>
-    <a class="bk-sidebar-link" href="#">Settings</a>
+  <aside class="dash-rail" id="dash-rail" aria-label="Operations navigation">
+    <a class="dash-brand" href="./index.html">
+      <span>OPSDECK // v4</span>
+      <span class="bk-status bk-status-online" aria-label="Systems healthy"></span>
+    </a>
+
+    <nav class="dash-rail-nav" aria-label="Primary telemetry">
+      <span class="dash-rail-label">Telemetry</span>
+      <a class="dash-rail-link is-current" href="#overview" aria-current="page"><span>Order Stream</span><span class="bk-badge bk-badge-primary bk-badge-sm">LIVE</span></a>
+      <a class="dash-rail-link" href="#ledger"><span>Settlements</span><span class="bk-badge bk-badge-sm">24</span></a>
+      <a class="dash-rail-link" href="#funnel"><span>Checkout Funnel</span></a>
+      <a class="dash-rail-link" href="#regions"><span>Edge Latency</span></a>
+      <span class="dash-rail-label">Operations</span>
+      <a class="dash-rail-link" href="#incidents"><span>Incidents</span><span class="bk-badge bk-badge-warning bk-badge-sm">1</span></a>
+      <a class="dash-rail-link" href="./settings.html"><span>Console Config</span></a>
+    </nav>
+
+    <div class="dash-rail-foot">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <strong>Cluster eu-ist-1</strong>
+        <span class="bk-badge bk-badge-success bk-badge-sm">99.98%</span>
+      </div>
+      <div class="bk-progress bk-progress-xs"><div class="bk-progress-bar bk-progress-success" style="inline-size: 94%;"></div></div>
+      <span style="color: var(--bk-text-muted);">Queue depth: 12 msgs · p95 48ms</span>
+    </div>
   </aside>
 
-  <main style="padding: var(--bk-space-5);">
+  <main class="dash-main" id="overview">
 
-    <div class="demo-topbar">
-      <div>
-        <h1 style="margin: 0; font-size: var(--bk-text-2xl);">Orders</h1>
-        <p style="margin: 0; color: var(--bk-text-muted); font-size: var(--bk-text-sm);">Tuesday, 28 August — all systems nominal</p>
+    <header class="dash-header">
+      <div class="dash-title-group">
+        <button class="bk-btn bk-btn-sm bk-btn-ghost dash-mobile-nav" type="button" id="dash-nav-toggle" aria-expanded="false" aria-controls="dash-rail">☰</button>
+        <h1>Operations Telemetry</h1>
+        <span class="bk-badge bk-badge-success bk-badge-dot">Nominal</span>
       </div>
-      <div style="display: flex; gap: var(--bk-space-3); align-items: center;">
-        <input class="bk-input" type="search" placeholder="Search orders…" style="inline-size: 14rem;">
-        <button class="bk-btn bk-btn-primary" type="button"
-          onclick="bk.toast({ title: 'Report queued', message: 'July orders, 1,204 rows', variant: 'success' })">Run report</button>
-      </div>
-    </div>
-
-    <div class="bk-stat-grid" style="margin-block-end: var(--bk-space-5);">
-      <div class="bk-stat">
-        <span class="bk-stat-label">Revenue today</span>
-        <span class="bk-stat-row"><span class="bk-stat-value">18,240</span><span class="bk-stat-unit">TRY</span></span>
-        <span class="bk-stat-delta bk-stat-up">+12.4% vs yesterday</span>
-      </div>
-      <div class="bk-stat">
-        <span class="bk-stat-label">Orders</span>
-        <span class="bk-stat-row"><span class="bk-stat-value">124</span></span>
-        <span class="bk-stat-delta bk-stat-up">+6 this hour</span>
-      </div>
-      <div class="bk-stat">
-        <span class="bk-stat-label">Refund rate</span>
-        <span class="bk-stat-row"><span class="bk-stat-value">1.2</span><span class="bk-stat-unit">%</span></span>
-        <span class="bk-stat-delta bk-stat-down">-0.3 pts</span>
-      </div>
-      <div class="bk-stat">
-        <span class="bk-stat-label">Avg. basket</span>
-        <span class="bk-stat-row"><span class="bk-stat-value">147</span><span class="bk-stat-unit">TRY</span></span>
-        <span class="bk-stat-delta bk-stat-flat">holding steady</span>
-      </div>
-    </div>
-
-    <div class="demo-cols">
-      <div class="bk-card">
-        <div class="bk-card-header bk-table-toolbar">
-          <strong>Recent orders</strong>
-          <button class="bk-btn bk-btn-sm bk-btn-ghost" type="button">Export CSV</button>
+      <div class="dash-controls">
+        <div class="bk-segmented bk-segmented-sm" role="group" aria-label="Time range" id="dash-period">
+          <button class="bk-segmented-item bk-is-active" type="button" data-period="24h" aria-pressed="true">24H</button>
+          <button class="bk-segmented-item" type="button" data-period="7d" aria-pressed="false">7D</button>
+          <button class="bk-segmented-item" type="button" data-period="30d" aria-pressed="false">30D</button>
+          <button class="bk-segmented-item" type="button" data-period="90d" aria-pressed="false">90D</button>
         </div>
-        <div class="bk-table-wrap">
-          <table class="bk-table bk-table-hover bk-table-striped">
-            <thead>
-              <tr>
-                <th data-bk-sort>Order</th>
-                <th data-bk-sort>Customer</th>
-                <th>Status</th>
-                <th data-bk-sort style="text-align: end;">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td>#11042</td><td>E. Yilmaz</td><td><span class="bk-status bk-status-ok"></span> Paid</td><td class="bk-table-numeric" style="text-align: end;">420,00</td></tr>
-              <tr><td>#11041</td><td>D. Kaya</td><td><span class="bk-status bk-status-warn"></span> Pending</td><td class="bk-table-numeric" style="text-align: end;">89,90</td></tr>
-              <tr><td>#11040</td><td>S. Demir</td><td><span class="bk-status bk-status-ok"></span> Paid</td><td class="bk-table-numeric" style="text-align: end;">1.250,00</td></tr>
-              <tr><td>#11039</td><td>A. Celik</td><td><span class="bk-status bk-status-err"></span> Failed</td><td class="bk-table-numeric" style="text-align: end;">310,50</td></tr>
-              <tr><td>#11038</td><td>M. Aydin</td><td><span class="bk-status bk-status-ok"></span> Paid</td><td class="bk-table-numeric" style="text-align: end;">76,00</td></tr>
-              <tr><td>#11037</td><td>P. Ozkan</td><td><span class="bk-status bk-status-warn"></span> Pending</td><td class="bk-table-numeric" style="text-align: end;">640,00</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="bk-card-footer bk-pagination" style="justify-content: space-between; align-items: center;">
-          <span class="bk-pagination-info">1–6 of 1,204</span>
-          <span>
-            <button class="bk-btn bk-btn-sm bk-btn-ghost" type="button" aria-label="Previous page">&#8249;</button>
-            <button class="bk-btn bk-btn-sm bk-btn-ghost bk-is-active" type="button">1</button>
-            <button class="bk-btn bk-btn-sm bk-btn-ghost" type="button">2</button>
-            <button class="bk-btn bk-btn-sm bk-btn-ghost" type="button">3</button>
-            <button class="bk-btn bk-btn-sm bk-btn-ghost" type="button" aria-label="Next page">&#8250;</button>
-          </span>
-        </div>
+        <input class="bk-input bk-input-sm" id="dash-search" type="search" placeholder="Filter order or buyer…" aria-label="Filter orders" style="inline-size: 13rem;">
+        <button class="bk-btn bk-btn-primary bk-btn-sm" type="button" id="dash-export-btn">Run snapshot</button>
       </div>
+    </header>
 
-      <div style="display: grid; gap: var(--bk-space-5); align-content: start;">
-        <div class="bk-card">
-          <div class="bk-card-header"><strong>Checkout throughput</strong></div>
-          <div class="bk-card-body" style="display: grid; gap: var(--bk-space-4);">
+    <section class="dash-kpi-strip" aria-label="Key metrics">
+      <div class="dash-kpi">
+        <div class="dash-kpi-head"><span>Gross Volume</span><span class="bk-stat-delta bk-stat-up" id="kpi-rev-delta">+12.4%</span></div>
+        <div class="dash-kpi-val" id="kpi-rev">18,240 TRY</div>
+        <div class="dash-kpi-sub" id="kpi-rev-sub">vs 16,228 previous window</div>
+      </div>
+      <div class="dash-kpi">
+        <div class="dash-kpi-head"><span>Orders Cleared</span><span class="bk-stat-delta bk-stat-up" id="kpi-ord-delta">+6 / hr</span></div>
+        <div class="dash-kpi-val" id="kpi-ord">124</div>
+        <div class="dash-kpi-sub" id="kpi-ord-sub">98.4% auto-settled</div>
+      </div>
+      <div class="dash-kpi">
+        <div class="dash-kpi-head"><span>Refund Rate</span><span class="bk-stat-delta bk-stat-down" id="kpi-ref-delta">-0.3 pts</span></div>
+        <div class="dash-kpi-val" id="kpi-ref">1.2%</div>
+        <div class="dash-kpi-sub">Threshold &lt; 2.5%</div>
+      </div>
+      <div class="dash-kpi">
+        <div class="dash-kpi-head"><span>Median Latency</span><span class="bk-stat-delta bk-stat-flat" id="kpi-lat-delta">steady</span></div>
+        <div class="dash-kpi-val" id="kpi-lat">42 ms</div>
+        <div class="dash-kpi-sub">Checkout API p50</div>
+      </div>
+    </section>
+
+    <div class="dash-workspace">
+
+      <div class="dash-stack">
+        <section class="dash-chart-panel" aria-label="Throughput chart">
+          <div class="dash-panel-head">
             <div>
-              <div style="display: flex; justify-content: space-between; font-size: var(--bk-text-sm); margin-block-end: var(--bk-space-1);"><span>Cart created</span><span>100%</span></div>
+              <h2>Checkout Throughput</h2>
+              <span style="font-size: var(--bk-text-xs); color: var(--bk-text-muted);" id="chart-subtitle">Hourly cleared transactions · UTC+3</span>
+            </div>
+            <div style="display: flex; gap: var(--bk-space-2); align-items: center; font-size: var(--bk-text-xs);">
+              <span class="bk-badge bk-badge-primary bk-badge-sm">Cleared</span>
+              <span class="bk-badge bk-badge-sm">Baseline</span>
+            </div>
+          </div>
+          <div class="dash-bars" id="dash-bars" role="img" aria-label="Transaction throughput bar chart">
+            <div class="dash-bar-col"><div class="dash-bar" style="block-size: 42%;"></div><span class="dash-bar-lbl">02</span></div>
+            <div class="dash-bar-col"><div class="dash-bar" style="block-size: 35%;"></div><span class="dash-bar-lbl">04</span></div>
+            <div class="dash-bar-col"><div class="dash-bar" style="block-size: 51%;"></div><span class="dash-bar-lbl">06</span></div>
+            <div class="dash-bar-col"><div class="dash-bar" style="block-size: 68%;"></div><span class="dash-bar-lbl">08</span></div>
+            <div class="dash-bar-col"><div class="dash-bar" style="block-size: 84%;"></div><span class="dash-bar-lbl">10</span></div>
+            <div class="dash-bar-col"><div class="dash-bar" style="block-size: 92%;"></div><span class="dash-bar-lbl">12</span></div>
+            <div class="dash-bar-col"><div class="dash-bar" style="block-size: 76%;"></div><span class="dash-bar-lbl">14</span></div>
+            <div class="dash-bar-col"><div class="dash-bar" style="block-size: 88%;"></div><span class="dash-bar-lbl">16</span></div>
+            <div class="dash-bar-col"><div class="dash-bar" style="block-size: 96%;"></div><span class="dash-bar-lbl">18</span></div>
+            <div class="dash-bar-col"><div class="dash-bar" style="block-size: 71%;"></div><span class="dash-bar-lbl">20</span></div>
+            <div class="dash-bar-col"><div class="dash-bar is-muted" style="block-size: 58%;"></div><span class="dash-bar-lbl">22</span></div>
+            <div class="dash-bar-col"><div class="dash-bar is-muted" style="block-size: 46%;"></div><span class="dash-bar-lbl">24</span></div>
+          </div>
+        </section>
+
+        <section class="bk-card" id="ledger" aria-label="Order ledger">
+          <div class="dash-filter-bar">
+            <div style="display: flex; align-items: center; gap: var(--bk-space-2); flex-wrap: wrap;">
+              <strong>Live Order Ledger</strong>
+              <button class="bk-chip bk-chip-clickable bk-is-active" type="button" data-status-filter="all" aria-pressed="true">All</button>
+              <button class="bk-chip bk-chip-clickable" type="button" data-status-filter="paid" aria-pressed="false">Paid</button>
+              <button class="bk-chip bk-chip-clickable" type="button" data-status-filter="pending" aria-pressed="false">Pending</button>
+              <button class="bk-chip bk-chip-clickable" type="button" data-status-filter="failed" aria-pressed="false">Failed</button>
+            </div>
+            <button class="bk-btn bk-btn-xs bk-btn-outline" type="button" id="dash-csv-btn">Export CSV</button>
+          </div>
+          <div class="bk-table-wrap">
+            <table class="bk-table bk-table-compact bk-table-hover bk-table-striped" id="dash-orders-table">
+              <thead>
+                <tr>
+                  <th data-bk-sort>Order</th>
+                  <th data-bk-sort>Customer</th>
+                  <th>Channel</th>
+                  <th>Status</th>
+                  <th data-bk-sort style="text-align: end;">Total (TRY)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-status="paid"><td class="bk-numeric">#11042</td><td>E. Yilmaz</td><td><span class="bk-badge bk-badge-sm">Web</span></td><td><span class="bk-status bk-status-ok"></span> Paid</td><td class="bk-table-numeric" style="text-align: end;">420,00</td></tr>
+                <tr data-status="pending"><td class="bk-numeric">#11041</td><td>D. Kaya</td><td><span class="bk-badge bk-badge-sm">API</span></td><td><span class="bk-status bk-status-warn"></span> Pending</td><td class="bk-table-numeric" style="text-align: end;">89,90</td></tr>
+                <tr data-status="paid"><td class="bk-numeric">#11040</td><td>S. Demir</td><td><span class="bk-badge bk-badge-sm">POS</span></td><td><span class="bk-status bk-status-ok"></span> Paid</td><td class="bk-table-numeric" style="text-align: end;">1.250,00</td></tr>
+                <tr data-status="failed"><td class="bk-numeric">#11039</td><td>A. Celik</td><td><span class="bk-badge bk-badge-sm">Web</span></td><td><span class="bk-status bk-status-err"></span> Failed</td><td class="bk-table-numeric" style="text-align: end;">310,50</td></tr>
+                <tr data-status="paid"><td class="bk-numeric">#11038</td><td>M. Aydin</td><td><span class="bk-badge bk-badge-sm">Mobile</span></td><td><span class="bk-status bk-status-ok"></span> Paid</td><td class="bk-table-numeric" style="text-align: end;">76,00</td></tr>
+                <tr data-status="pending"><td class="bk-numeric">#11037</td><td>P. Ozkan</td><td><span class="bk-badge bk-badge-sm">API</span></td><td><span class="bk-status bk-status-warn"></span> Pending</td><td class="bk-table-numeric" style="text-align: end;">640,00</td></tr>
+                <tr data-status="paid"><td class="bk-numeric">#11036</td><td>K. Arslan</td><td><span class="bk-badge bk-badge-sm">Web</span></td><td><span class="bk-status bk-status-ok"></span> Paid</td><td class="bk-table-numeric" style="text-align: end;">195,00</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="bk-card-footer bk-pagination" style="justify-content: space-between; align-items: center;">
+            <span class="bk-pagination-info" id="dash-row-count">Showing 7 of 7 orders</span>
+            <span style="font-family: var(--bk-font-mono); font-size: var(--bk-text-xs); color: var(--bk-text-muted);">Click column headers to sort</span>
+          </div>
+        </section>
+      </div>
+
+      <aside class="dash-stack" aria-label="Operational diagnostics">
+        <section class="bk-card" id="funnel">
+          <div class="bk-card-header"><strong>Conversion Funnel</strong></div>
+          <div class="bk-card-body" style="display: grid; gap: var(--bk-space-3);">
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: var(--bk-text-xs); margin-block-end: var(--bk-space-1);"><span>Session initiated</span><span class="bk-numeric">100%</span></div>
               <div class="bk-progress"><div class="bk-progress-bar" style="inline-size: 100%;"></div></div>
             </div>
             <div>
-              <div style="display: flex; justify-content: space-between; font-size: var(--bk-text-sm); margin-block-end: var(--bk-space-1);"><span>Payment started</span><span>68%</span></div>
+              <div style="display: flex; justify-content: space-between; font-size: var(--bk-text-xs); margin-block-end: var(--bk-space-1);"><span>Payment authorized</span><span class="bk-numeric">68%</span></div>
               <div class="bk-progress bk-progress-striped"><div class="bk-progress-bar" style="inline-size: 68%;"></div></div>
             </div>
             <div>
-              <div style="display: flex; justify-content: space-between; font-size: var(--bk-text-sm); margin-block-end: var(--bk-space-1);"><span>Paid</span><span>54%</span></div>
+              <div style="display: flex; justify-content: space-between; font-size: var(--bk-text-xs); margin-block-end: var(--bk-space-1);"><span>Settled cleanly</span><span class="bk-numeric">54%</span></div>
               <div class="bk-progress bk-progress-success"><div class="bk-progress-bar" style="inline-size: 54%;"></div></div>
             </div>
           </div>
-        </div>
-        <div class="bk-card">
-          <div class="bk-card-header"><strong>Activity</strong></div>
-          <div class="bk-card-body" style="padding-block-start: 0;">
+        </section>
+
+        <section class="bk-card" id="regions">
+          <div class="bk-card-header"><strong>Regional Edge Latency</strong></div>
+          <div class="bk-card-body" style="display: grid; gap: var(--bk-space-3);">
+            <div class="dash-region-row">
+              <span class="dash-region-code">eu-ist-1</span>
+              <div class="bk-meter"><div class="bk-meter-bar" style="inline-size: 28%;"></div></div>
+              <span class="dash-region-ms">24ms</span>
+            </div>
+            <div class="dash-region-row">
+              <span class="dash-region-code">eu-fra-2</span>
+              <div class="bk-meter"><div class="bk-meter-bar" style="inline-size: 46%;"></div></div>
+              <span class="dash-region-ms">41ms</span>
+            </div>
+            <div class="dash-region-row">
+              <span class="dash-region-code">us-iad-1</span>
+              <div class="bk-meter"><div class="bk-meter-bar" style="inline-size: 74%;"></div></div>
+              <span class="dash-region-ms">92ms</span>
+            </div>
+            <div class="dash-region-row">
+              <span class="dash-region-code">ap-sin-1</span>
+              <div class="bk-meter"><div class="bk-meter-bar" style="inline-size: 86%;"></div></div>
+              <span class="dash-region-ms">118ms</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="bk-card" id="incidents">
+          <div class="bk-card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <strong>Incident &amp; Event Log</strong>
+            <span class="bk-badge bk-badge-sm">UTC+3</span>
+          </div>
+          <div class="bk-card-body" style="padding-block-start: var(--bk-space-2);">
             <div class="bk-timeline">
               <div class="bk-timeline-item">
                 <span class="bk-timeline-time">09:41</span>
-                <div><div class="bk-timeline-title">Payout batch sent</div><div class="bk-timeline-text">42,300 TRY to 3 accounts</div></div>
+                <div><div class="bk-timeline-title">Payout batch cleared</div><div class="bk-timeline-text">42,300 TRY to 3 merchant accounts</div></div>
               </div>
               <div class="bk-timeline-item">
                 <span class="bk-timeline-time">09:12</span>
-                <div><div class="bk-timeline-title">Stock alert cleared</div><div class="bk-timeline-text">Desk lamp back above threshold</div></div>
+                <div><div class="bk-timeline-title">Retry spike recovered</div><div class="bk-timeline-text">Card issuer gateway back to 42ms p50</div></div>
               </div>
               <div class="bk-timeline-item">
                 <span class="bk-timeline-time">08:55</span>
-                <div><div class="bk-timeline-title">Payment retry succeeded</div><div class="bk-timeline-text">Order #11034 after 2 attempts</div></div>
+                <div><div class="bk-timeline-title">Webhook replayed</div><div class="bk-timeline-text">Order #11034 confirmed on attempt 2</div></div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
+        </section>
+      </aside>
 
+    </div>
   </main>
 </div>
 
 <div data-demo-dock></div>
 
+<script>
+(function () {
+  var PERIODS = {
+    '24h': { rev: '18,240 TRY', revDelta: '+12.4%', revSub: 'vs 16,228 yesterday', ord: '124', ordDelta: '+6 / hr', ref: '1.2%', refDelta: '-0.3 pts', lat: '42 ms', sub: 'Hourly cleared transactions · UTC+3', bars: [42, 35, 51, 68, 84, 92, 76, 88, 96, 71, 58, 46] },
+    '7d':  { rev: '129,480 TRY', revDelta: '+8.1%', revSub: 'vs 119,770 prior week', ord: '892', ordDelta: '+127 / day', ref: '1.4%', refDelta: '-0.1 pts', lat: '45 ms', sub: '12-bucket weekly volume · UTC+3', bars: [58, 64, 72, 69, 85, 91, 88, 79, 94, 83, 76, 90] },
+    '30d': { rev: '542,910 TRY', revDelta: '+19.6%', revSub: 'vs 453,930 prior 30d', ord: '3,718', ordDelta: '+124 / day', ref: '1.1%', refDelta: '-0.5 pts', lat: '44 ms', sub: '30-day rolling throughput · UTC+3', bars: [48, 52, 61, 59, 67, 74, 70, 81, 86, 89, 93, 98] },
+    '90d': { rev: '1,612,400 TRY', revDelta: '+31.2%', revSub: 'quarter-over-quarter', ord: '11,040', ordDelta: '+122 / day', ref: '1.3%', refDelta: '-0.2 pts', lat: '47 ms', sub: 'Quarterly cleared trend · UTC+3', bars: [34, 41, 46, 55, 62, 68, 73, 77, 82, 88, 91, 95] }
+  };
+
+  var periodGroup = document.getElementById('dash-period');
+  var bars = document.querySelectorAll('#dash-bars .dash-bar');
+  if (periodGroup) {
+    periodGroup.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-period]');
+      if (!btn) return;
+      var data = PERIODS[btn.getAttribute('data-period')];
+      if (!data) return;
+      periodGroup.querySelectorAll('[data-period]').forEach(function (b) {
+        var active = b === btn;
+        b.classList.toggle('bk-is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      document.getElementById('kpi-rev').textContent = data.rev;
+      document.getElementById('kpi-rev-delta').textContent = data.revDelta;
+      document.getElementById('kpi-rev-sub').textContent = data.revSub;
+      document.getElementById('kpi-ord').textContent = data.ord;
+      document.getElementById('kpi-ord-delta').textContent = data.ordDelta;
+      document.getElementById('kpi-ref').textContent = data.ref;
+      document.getElementById('kpi-ref-delta').textContent = data.refDelta;
+      document.getElementById('kpi-lat').textContent = data.lat;
+      document.getElementById('chart-subtitle').textContent = data.sub;
+      bars.forEach(function (bar, i) { bar.style.blockSize = data.bars[i] + '%'; });
+    });
+  }
+
+  var activeStatus = 'all';
+  var searchInput = document.getElementById('dash-search');
+  var rows = [].slice.call(document.querySelectorAll('#dash-orders-table tbody tr'));
+  var rowCount = document.getElementById('dash-row-count');
+
+  function filterLedger() {
+    var q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+    var shown = 0;
+    rows.forEach(function (tr) {
+      var matchStatus = activeStatus === 'all' || tr.getAttribute('data-status') === activeStatus;
+      var matchText = !q || tr.textContent.toLowerCase().indexOf(q) !== -1;
+      var visible = matchStatus && matchText;
+      tr.hidden = !visible;
+      if (visible) shown++;
+    });
+    if (rowCount) rowCount.textContent = 'Showing ' + shown + ' of ' + rows.length + ' orders';
+  }
+
+  if (searchInput) searchInput.addEventListener('input', filterLedger);
+  document.querySelectorAll('[data-status-filter]').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      activeStatus = chip.getAttribute('data-status-filter');
+      document.querySelectorAll('[data-status-filter]').forEach(function (c) {
+        var on = c === chip;
+        c.classList.toggle('bk-is-active', on);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      filterLedger();
+    });
+  });
+
+  var exportBtn = document.getElementById('dash-export-btn');
+  if (exportBtn) {
+    exportBtn.addEventListener('click', function () {
+      if (window.bk) bk.toast({ title: 'Snapshot queued', message: 'Telemetry export ready in ~4s', variant: 'success' });
+    });
+  }
+  var csvBtn = document.getElementById('dash-csv-btn');
+  if (csvBtn) {
+    csvBtn.addEventListener('click', function () {
+      if (window.bk) bk.toast({ title: 'CSV exported', message: 'orders-ledger.csv downloaded', variant: 'info' });
+    });
+  }
+  var navToggle = document.getElementById('dash-nav-toggle');
+  var rail = document.getElementById('dash-rail');
+  if (navToggle && rail) {
+    navToggle.addEventListener('click', function () {
+      var open = rail.classList.toggle('is-open');
+      navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+})();
+</script>
 </body>
 </html>

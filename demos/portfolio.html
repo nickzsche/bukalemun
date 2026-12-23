@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bukalemun — Portfolio demo</title>
-<meta name="description" content="A studio portfolio built from Bukalemun components — gallery, lightbox, marquee and case studies.">
+<meta name="description" content="A creative studio showcase built from Bukalemun tokens — minimal chrome, monumental typographic hero, asymmetric project bento index, case study modals and direct brief.">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
 <!-- The shipping shape: the framework, then one skin. demo.js pulls the
      other forty-nine in after load, so switching stays instant without
@@ -16,337 +16,392 @@
 <script src="./demo.js"></script>
 <script src="../dist/bukalemun.min.js" defer></script>
 <style>
-  /* No photographs ship with the demo. Each plate is a token-built gradient, so
-     the gallery re-colours itself with the skin instead of fighting it. */
-  .work-plate { aspect-ratio: 4 / 3; border-radius: var(--bk-radius-md); background-image: var(--plate); }
-  .work-plate-1 { --plate: linear-gradient(135deg, var(--bk-primary), var(--bk-secondary)); }
-  .work-plate-2 { --plate: linear-gradient(200deg, var(--bk-secondary), var(--bk-accent, var(--bk-primary))); }
-  .work-plate-3 { --plate: linear-gradient(45deg, var(--bk-border-strong), var(--bk-primary)); }
-  .work-plate-4 { --plate: radial-gradient(circle at 30% 20%, var(--bk-primary), var(--bk-bg-muted)); }
-  .work-plate-5 { --plate: linear-gradient(90deg, var(--bk-bg-muted), var(--bk-secondary)); }
-  .work-plate-6 { --plate: conic-gradient(from 210deg, var(--bk-primary), var(--bk-secondary), var(--bk-primary)); }
-  .work-open { display: block; inline-size: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
-  .work-plate { display: block; }
-  .work-tile { margin: 0; }
-  /* The caption sits under the plate rather than over it. Over it, the only
-     thing keeping it readable was a translucent scrim, and half the plates in
-     fifty palettes are light enough to swallow the text. */
-  .work-tile figcaption { padding: var(--bk-space-3) var(--bk-space-1) 0; font-size: var(--bk-text-sm); color: var(--bk-text-muted); }
+  .port-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bk-space-4);
+    padding: var(--bk-space-5) var(--bk-space-6);
+    border-block-end: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+  }
+  .port-wordmark {
+    font-family: var(--bk-font-mono);
+    font-size: var(--bk-text-sm);
+    font-weight: var(--bk-weight-bold);
+    letter-spacing: var(--bk-tracking-widest);
+    text-transform: uppercase;
+    color: var(--bk-text);
+    text-decoration: none;
+  }
+  .port-links { display: flex; gap: var(--bk-space-5); font-size: var(--bk-text-xs); text-transform: uppercase; letter-spacing: var(--bk-tracking-wider); }
+  .port-links a { color: var(--bk-text-muted); text-decoration: none; }
+  .port-links a:hover { color: var(--bk-text); }
+
+  /* Bold Typographic Poster Hero */
+  .port-hero {
+    padding: var(--bk-space-10) var(--bk-space-6) var(--bk-space-8);
+    max-inline-size: var(--bk-container-2xl);
+    margin-inline: auto;
+  }
+  .port-hero h1 {
+    margin: 0;
+    font-family: var(--bk-font-display);
+    font-size: clamp(2.8rem, 7.2vw, 6.2rem);
+    line-height: 0.96;
+    letter-spacing: var(--bk-tracking-tighter);
+    max-inline-size: 16ch;
+  }
+  .port-hero-foot {
+    margin-block-start: var(--bk-space-8);
+    padding-block-start: var(--bk-space-4);
+    border-block-start: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--bk-space-4);
+    font-size: var(--bk-text-xs);
+  }
+  .port-meta-lbl { color: var(--bk-text-subtle); text-transform: uppercase; letter-spacing: var(--bk-tracking-wider); display: block; margin-block-end: var(--bk-space-1); }
+
+  /* Asymmetric Bento Case Study Grid */
+  .port-section {
+    max-inline-size: var(--bk-container-2xl);
+    margin-inline: auto;
+    padding: var(--bk-space-8) var(--bk-space-6);
+  }
+  .port-bento {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--bk-space-5);
+  }
+  .port-tile {
+    grid-column: span 4;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bk-surface);
+    border: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    border-radius: var(--bk-radius-card);
+    overflow: hidden;
+    transition: var(--bk-transition);
+  }
+  .port-tile:hover { border-color: var(--bk-border-strong); box-shadow: var(--bk-shadow-md); }
+  .port-tile.is-wide { grid-column: span 7; }
+  .port-tile.is-side { grid-column: span 5; }
+  .port-tile.is-half { grid-column: span 6; }
+  .port-tile[hidden] { display: none; }
+
+  .port-open {
+    display: block;
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    text-align: start;
+  }
+  .port-plate {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    background: var(--bk-surface-2);
+    border-block-end: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    overflow: hidden;
+  }
+  .port-tile.is-side .port-plate { aspect-ratio: 4 / 3; }
+  .port-cap {
+    padding: var(--bk-space-4);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--bk-space-3);
+  }
+  .port-idx {
+    font-family: var(--bk-font-mono);
+    font-size: var(--bk-text-xs);
+    color: var(--bk-text-subtle);
+  }
+
+  /* Compact Editorial Index List */
+  .port-index {
+    border-block-start: var(--bk-border-width) var(--bk-border-style) var(--bk-border-strong);
+  }
+  .port-index-row {
+    display: grid;
+    grid-template-columns: 3.5rem 1.4fr 1fr auto;
+    align-items: center;
+    gap: var(--bk-space-4);
+    padding: var(--bk-space-4) var(--bk-space-2);
+    border-block-end: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    font-size: var(--bk-text-sm);
+  }
+  .port-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: var(--bk-space-8);
+    align-items: start;
+  }
+
+  @media (max-width: 64rem) {
+    .port-hero-foot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .port-tile, .port-tile.is-wide, .port-tile.is-side, .port-tile.is-half { grid-column: span 12; }
+    .port-split { grid-template-columns: 1fr; }
+    .port-index-row { grid-template-columns: 2.5rem 1fr auto; }
+    .port-index-hide { display: none; }
+  }
 </style>
 </head>
 <body>
 
-<nav class="bk-navbar bk-navbar-sticky">
-  <a class="bk-navbar-brand" href="./index.html">HASRET&nbsp;&amp;&nbsp;CO</a>
-  <div class="bk-navbar-nav">
-    <a class="bk-nav-link bk-is-active" href="#work">Work</a>
-    <a class="bk-nav-link" href="#studio">Studio</a>
-    <a class="bk-nav-link" href="#contact">Contact</a>
-  </div>
-  <div class="bk-navbar-end">
-    <span class="bk-status bk-status-online">Taking work for Q4</span>
-  </div>
-</nav>
-
-<header class="bk-hero bk-hero-start bk-hero-panel">
-    <p class="bk-eyebrow">Independent design studio · Ankara</p>
-    <h1 class="bk-hero-title">We make interfaces that <span class="bk-hero-title-accent">hold their nerve</span> under load.</h1>
-    <p class="bk-hero-sub">Twelve years, four continents, one stubborn belief: the interface is the product,
-    and everything else is an implementation detail.</p>
-    <div class="bk-hero-actions">
-      <a class="bk-btn bk-btn-lg bk-btn-primary" href="#work">See the work</a>
-      <a class="bk-btn bk-btn-lg bk-btn-outline" href="#contact">Start a project</a>
-    </div>
-    <div class="bk-hero-meta">
-      <span class="bk-avatar-group">
-        <span class="bk-avatar">ŞH</span>
-        <span class="bk-avatar">MK</span>
-        <span class="bk-avatar">EY</span>
-        <span class="bk-avatar bk-avatar-group-more">+6</span>
-      </span>
-      <span class="bk-subtle">Nine people. No account managers.</span>
-    </div>
+<header class="port-bar">
+  <a class="port-wordmark" href="./index.html">HASRET &amp; CO.</a>
+  <nav class="port-links" aria-label="Studio navigation">
+    <a href="#work">Selected Work</a>
+    <a href="#index">Archive</a>
+    <a href="#contact">Inquire</a>
+  </nav>
+  <span class="bk-status bk-status-online" style="font-size: var(--bk-text-xs);">Booking Q4</span>
 </header>
 
-<div class="bk-marquee" data-bk-marquee>
-  <div class="bk-marquee-track">
-    <span>Brand systems</span><span>·</span><span>Design engineering</span><span>·</span>
-    <span>Motion</span><span>·</span><span>Accessibility audits</span><span>·</span>
-    <span>Design tokens</span><span>·</span><span>Front-of-front-end</span><span>·</span>
+<main>
+  <section class="port-hero">
+    <h1>Interfaces that hold their nerve under load.</h1>
+    <div class="port-hero-foot">
+      <div><span class="port-meta-lbl">Practice</span>Design systems &amp; front-of-front-end engineering</div>
+      <div><span class="port-meta-lbl">Location</span>Ankara · Remote across 4 continents</div>
+      <div><span class="port-meta-lbl">Track Record</span>184 projects shipped · 0 WCAG regressions</div>
+      <div><span class="port-meta-lbl">Team</span>Nine engineers &amp; designers. No account managers.</div>
+    </div>
+  </section>
+
+  <div class="bk-marquee" data-bk-marquee>
+    <div class="bk-marquee-track">
+      <span>Design Tokens</span><span>/</span><span>Visual Languages</span><span>/</span>
+      <span>Accessibility Audits</span><span>/</span><span>Design Engineering</span><span>/</span>
+      <span>Editorial Systems</span><span>/</span><span>Telemetry UI</span><span>/</span>
+    </div>
   </div>
-</div>
 
-<main class="bk-container">
-
-  <section id="work" class="bk-section">
-    <div class="bk-section-head">
-      <h2>Selected work</h2>
-      <div class="bk-segmented bk-segmented-sm bk-w-fit" role="group" aria-label="Filter">
-        <button class="bk-segmented-item bk-is-active" type="button">All</button>
-        <button class="bk-segmented-item" type="button">Product</button>
-        <button class="bk-segmented-item" type="button">Brand</button>
+  <section class="port-section" id="work" aria-label="Selected projects">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--bk-space-4); margin-block-end: var(--bk-space-5);">
+      <h2 style="margin: 0; font-size: var(--bk-text-2xl);">Selected Case Studies</h2>
+      <div class="bk-segmented bk-segmented-sm" role="group" aria-label="Filter projects" id="port-filter">
+        <button class="bk-segmented-item bk-is-active" type="button" data-pcat="all" aria-pressed="true">All (6)</button>
+        <button class="bk-segmented-item" type="button" data-pcat="systems" aria-pressed="false">Systems</button>
+        <button class="bk-segmented-item" type="button" data-pcat="product" aria-pressed="false">Product</button>
+        <button class="bk-segmented-item" type="button" data-pcat="brand" aria-pressed="false">Brand</button>
       </div>
     </div>
 
-    <div class="bk-grid bk-cols-3 bk-gap-4">
-      <figure class="work-tile">
-        <button class="work-open" type="button" data-bk-open="#work-1" aria-label="Open Kartal Bank — Onboarding, rebuilt">
-          <span class="work-plate work-plate-1"></span>
-        </button>
-        <figcaption>Kartal Bank — Onboarding, rebuilt</figcaption>
-      </figure>
-      <figure class="work-tile">
-        <button class="work-open" type="button" data-bk-open="#work-2" aria-label="Open Meridian — Design tokens">
-          <span class="work-plate work-plate-2"></span>
-        </button>
-        <figcaption>Meridian — Design tokens</figcaption>
-      </figure>
-      <figure class="work-tile">
-        <button class="work-open" type="button" data-bk-open="#work-3" aria-label="Open Orta — Editorial system">
-          <span class="work-plate work-plate-3"></span>
-        </button>
-        <figcaption>Orta — Editorial system</figcaption>
-      </figure>
-      <figure class="work-tile">
-        <button class="work-open" type="button" data-bk-open="#work-4" aria-label="Open Tuz — Logistics console">
-          <span class="work-plate work-plate-4"></span>
-        </button>
-        <figcaption>Tuz — Logistics console</figcaption>
-      </figure>
-      <figure class="work-tile">
-        <button class="work-open" type="button" data-bk-open="#work-5" aria-label="Open Vira — Identity">
-          <span class="work-plate work-plate-5"></span>
-        </button>
-        <figcaption>Vira — Identity</figcaption>
-      </figure>
-      <figure class="work-tile">
-        <button class="work-open" type="button" data-bk-open="#work-6" aria-label="Open Aselsan — Dashboard">
-          <span class="work-plate work-plate-6"></span>
-        </button>
-        <figcaption>Aselsan — Dashboard</figcaption>
-      </figure>
-    </div>
-  </section>
+    <div class="port-bento" id="port-bento">
 
-  <section class="bk-section">
-    <div class="bk-stat-grid">
-      <div class="bk-stat">
-        <span class="bk-stat-label">Projects shipped</span>
-        <span class="bk-stat-value" data-bk-counter="184">184</span>
-        <span class="bk-stat-delta bk-stat-up">+12 this year</span>
-      </div>
-      <div class="bk-stat">
-        <span class="bk-stat-label">Average engagement</span>
-        <span class="bk-stat-value">14 <span class="bk-stat-unit">weeks</span></span>
-        <span class="bk-stat-delta bk-stat-flat">unchanged</span>
-      </div>
-      <div class="bk-stat">
-        <span class="bk-stat-label">Clients who came back</span>
-        <span class="bk-stat-value" data-bk-counter="78" data-bk-suffix="%">78%</span>
-        <span class="bk-stat-delta bk-stat-up">+6 pts</span>
-      </div>
-      <div class="bk-stat">
-        <span class="bk-stat-label">Accessibility failures shipped</span>
-        <span class="bk-stat-value">0</span>
-        <span class="bk-stat-delta bk-stat-down">audited monthly</span>
-      </div>
-    </div>
-  </section>
-
-  <section id="studio" class="bk-section">
-    <div class="bk-section-head"><h2>How a project runs</h2></div>
-    <ol class="bk-steps bk-steps-responsive">
-      <li class="bk-step bk-is-done"><span class="bk-step-text"><span class="bk-step-title">Audit</span>Two weeks in your codebase, not in a deck.</span></li>
-      <li class="bk-step bk-is-done"><span class="bk-step-text"><span class="bk-step-title">Tokens</span>The palette, type scale and spacing, agreed once.</span></li>
-      <li class="bk-step bk-is-active"><span class="bk-step-text"><span class="bk-step-title">Build</span>Components, shipped weekly, in your repo.</span></li>
-      <li class="bk-step"><span class="bk-step-text"><span class="bk-step-title">Handover</span>Docs your team writes, we edit.</span></li>
-    </ol>
-  </section>
-
-  <section class="bk-section">
-    <div class="bk-grid bk-cols-2 bk-gap-5">
-      <blockquote class="bk-testimonial bk-testimonial-lg">
-        <p class="bk-testimonial-quote">They deleted more code than they wrote, and the app got faster
-        and better looking at the same time. I have stopped trying to explain how.</p>
-        <footer class="bk-testimonial-author">
-          <span class="bk-avatar">DK</span>
-          <span class="bk-testimonial-meta">
-            <span class="bk-testimonial-name">Deniz Karaca</span>
-            <span class="bk-testimonial-role">CTO, Meridian</span>
-          </span>
-        </footer>
-      </blockquote>
-      <blockquote class="bk-testimonial bk-testimonial-lg">
-        <p class="bk-testimonial-quote">The audit was uncomfortable reading and every line of it was
-        correct. Six months later our contrast bugs are a closed category.</p>
-        <footer class="bk-testimonial-author">
-          <span class="bk-avatar">LA</span>
-          <span class="bk-testimonial-meta">
-            <span class="bk-testimonial-name">Leyla Aydın</span>
-            <span class="bk-testimonial-role">Head of Design, Kartal</span>
-          </span>
-        </footer>
-      </blockquote>
-    </div>
-  </section>
-
-  <section id="contact" class="bk-section">
-    <div class="bk-card bk-card-elevated">
-      <div class="bk-card-header"><h2 class="bk-card-title">Tell us what is broken</h2></div>
-      <div class="bk-card-body">
-        <form class="bk-form bk-form-grid" data-bk-validate onsubmit="return false">
-          <div class="bk-field">
-            <label class="bk-label bk-label-required" for="p-name">Name</label>
-            <input class="bk-input" id="p-name" name="name" required>
+      <figure class="port-tile is-wide" data-pcat="product">
+        <button class="port-open" type="button" data-bk-open="#case-modal" data-case="0" aria-label="Open Kartal Bank case study">
+          <div class="port-plate" style="background: linear-gradient(135deg, var(--bk-primary), var(--bk-surface-2));">
+            <svg viewBox="0 0 360 200" width="320" height="178" aria-hidden="true">
+              <rect x="28" y="28" width="140" height="144" rx="10" fill="var(--bk-surface)" opacity="0.92"/>
+              <rect x="188" y="28" width="144" height="64" rx="10" fill="var(--bk-surface-2)" opacity="0.92"/>
+              <rect x="188" y="108" width="144" height="64" rx="10" fill="var(--bk-secondary)" opacity="0.88"/>
+              <line x1="48" y1="62" x2="132" y2="62" stroke="var(--bk-primary)" stroke-width="6" stroke-linecap="round"/>
+              <line x1="48" y1="86" x2="112" y2="86" stroke="var(--bk-border-strong)" stroke-width="4" stroke-linecap="round"/>
+            </svg>
           </div>
-          <div class="bk-field">
-            <label class="bk-label bk-label-required" for="p-mail">Email</label>
-            <input class="bk-input" id="p-mail" name="email" type="email" required>
-            <span class="bk-error">We only use it to reply.</span>
+          <figcaption class="port-cap">
+            <div><span class="port-idx">01 · 2025</span><br><strong>Kartal Bank — Onboarding, rebuilt</strong></div>
+            <span class="bk-badge bk-badge-sm">Product</span>
+          </figcaption>
+        </button>
+      </figure>
+
+      <figure class="port-tile is-side" data-pcat="systems">
+        <button class="port-open" type="button" data-bk-open="#case-modal" data-case="1" aria-label="Open Meridian case study">
+          <div class="port-plate" style="background: radial-gradient(circle at 30% 25%, var(--bk-secondary), var(--bk-surface-3));">
+            <svg viewBox="0 0 240 180" width="210" height="158" aria-hidden="true">
+              <circle cx="92" cy="90" r="52" fill="var(--bk-primary)" opacity="0.85"/>
+              <circle cx="148" cy="90" r="52" fill="var(--bk-surface)" opacity="0.82"/>
+            </svg>
           </div>
-          <div class="bk-field bk-col-span-2">
-            <label class="bk-label" for="p-brief">Brief</label>
-            <textarea class="bk-textarea" id="p-brief" rows="4" data-bk-autosize placeholder="Two paragraphs is plenty."></textarea>
-            <span class="bk-help">We reply to everything within two working days.</span>
+          <figcaption class="port-cap">
+            <div><span class="port-idx">02 · 2025</span><br><strong>Meridian — Token architecture</strong></div>
+            <span class="bk-badge bk-badge-sm">Systems</span>
+          </figcaption>
+        </button>
+      </figure>
+
+      <figure class="port-tile" data-pcat="brand">
+        <button class="port-open" type="button" data-bk-open="#case-modal" data-case="2" aria-label="Open Orta Editorial case study">
+          <div class="port-plate" style="background: linear-gradient(160deg, var(--bk-surface-3), var(--bk-primary-soft));">
+            <svg viewBox="0 0 220 140" width="190" height="120" aria-hidden="true">
+              <rect x="24" y="20" width="172" height="18" fill="var(--bk-text)"/>
+              <rect x="24" y="50" width="80" height="70" fill="var(--bk-primary)"/>
+              <rect x="116" y="50" width="80" height="30" fill="var(--bk-border-strong)"/>
+              <rect x="116" y="90" width="80" height="30" fill="var(--bk-border-strong)"/>
+            </svg>
           </div>
-          <div class="bk-form-actions bk-form-actions-end bk-col-span-2">
-            <button class="bk-btn bk-btn-ghost" type="reset">Clear</button>
-            <button class="bk-btn bk-btn-primary" type="submit">Send brief</button>
+          <figcaption class="port-cap">
+            <div><span class="port-idx">03 · 2025</span><br><strong>Orta — Editorial grid</strong></div>
+            <span class="bk-badge bk-badge-sm">Brand</span>
+          </figcaption>
+        </button>
+      </figure>
+
+      <figure class="port-tile" data-pcat="product">
+        <button class="port-open" type="button" data-bk-open="#case-modal" data-case="3" aria-label="Open Tuz Logistics case study">
+          <div class="port-plate" style="background: linear-gradient(45deg, var(--bk-surface-2), var(--bk-secondary-soft));">
+            <svg viewBox="0 0 220 140" width="190" height="120" aria-hidden="true">
+              <rect x="24" y="88" width="26" height="32" fill="var(--bk-primary)"/>
+              <rect x="62" y="64" width="26" height="56" fill="var(--bk-primary)"/>
+              <rect x="100" y="42" width="26" height="78" fill="var(--bk-secondary)"/>
+              <rect x="138" y="56" width="26" height="64" fill="var(--bk-primary)"/>
+              <rect x="176" y="28" width="20" height="92" fill="var(--bk-text)"/>
+            </svg>
           </div>
-        </form>
-      </div>
+          <figcaption class="port-cap">
+            <div><span class="port-idx">04 · 2024</span><br><strong>Tuz — Warehouse console</strong></div>
+            <span class="bk-badge bk-badge-sm">Product</span>
+          </figcaption>
+        </button>
+      </figure>
+
+      <figure class="port-tile" data-pcat="brand">
+        <button class="port-open" type="button" data-bk-open="#case-modal" data-case="4" aria-label="Open Vira Identity case study">
+          <div class="port-plate" style="background: conic-gradient(from 190deg, var(--bk-primary), var(--bk-secondary), var(--bk-surface-3));">
+            <svg viewBox="0 0 220 140" width="190" height="120" aria-hidden="true">
+              <polygon points="110,18 178,122 42,122" fill="var(--bk-surface)" opacity="0.9"/>
+            </svg>
+          </div>
+          <figcaption class="port-cap">
+            <div><span class="port-idx">05 · 2024</span><br><strong>Vira — Spatial identity</strong></div>
+            <span class="bk-badge bk-badge-sm">Brand</span>
+          </figcaption>
+        </button>
+      </figure>
+
+      <figure class="port-tile is-wide" data-pcat="systems">
+        <button class="port-open" type="button" data-bk-open="#case-modal" data-case="5" aria-label="Open Aselsan Telemetry case study">
+          <div class="port-plate" style="background: linear-gradient(120deg, var(--bk-surface-3), var(--bk-primary));">
+            <svg viewBox="0 0 360 160" width="320" height="142" aria-hidden="true">
+              <polyline points="20,120 84,84 138,104 206,42 272,66 340,26" fill="none" stroke="var(--bk-surface)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="206" cy="42" r="8" fill="var(--bk-surface)"/>
+              <circle cx="340" cy="26" r="8" fill="var(--bk-surface)"/>
+            </svg>
+          </div>
+          <figcaption class="port-cap">
+            <div><span class="port-idx">06 · 2024</span><br><strong>Aselsan — Zero-spinner telemetry</strong></div>
+            <span class="bk-badge bk-badge-sm">Systems</span>
+          </figcaption>
+        </button>
+      </figure>
+
     </div>
   </section>
 
+  <section class="port-section" id="index" aria-label="Client archive">
+    <h2 style="margin: 0 0 var(--bk-space-4); font-size: var(--bk-text-xl);">Archive Index</h2>
+    <div class="port-index">
+      <div class="port-index-row"><span class="port-idx">2025</span><strong>Kartal Bank</strong><span class="port-index-hide bk-subtle">Onboarding · 17 screens → 4</span><span class="bk-badge bk-badge-sm">−34% drop-off</span></div>
+      <div class="port-index-row"><span class="port-idx">2025</span><strong>Meridian</strong><span class="port-index-hide bk-subtle">Multi-product token contract</span><span class="bk-badge bk-badge-sm">0 hardcoded hex</span></div>
+      <div class="port-index-row"><span class="port-idx">2024</span><strong>Tuz Logistics</strong><span class="port-index-hide bk-subtle">High-contrast night shift UI</span><span class="bk-badge bk-badge-sm">WCAG AAA</span></div>
+      <div class="port-index-row"><span class="port-idx">2024</span><strong>Fieldnote</strong><span class="port-index-hide bk-subtle">Clinical reskin in 1 day</span><span class="bk-badge bk-badge-sm">50 skins ready</span></div>
+    </div>
+  </section>
+
+  <section class="port-section" id="contact">
+    <div class="port-split">
+      <div>
+        <p class="bk-eyebrow">Direct Inquiry</p>
+        <h2 style="margin: var(--bk-space-2) 0 var(--bk-space-3); font-size: var(--bk-text-3xl);">Tell us what is broken.</h2>
+        <p class="bk-subtle">Two paragraphs is plenty. We reply within two working days — straight from the engineers who will do the work.</p>
+      </div>
+      <form class="bk-form bk-form-grid" id="port-form" data-bk-validate>
+        <div class="bk-field">
+          <label class="bk-label bk-label-required" for="p-name">Name</label>
+          <input class="bk-input" id="p-name" name="name" required>
+        </div>
+        <div class="bk-field">
+          <label class="bk-label bk-label-required" for="p-mail">Email</label>
+          <input class="bk-input" id="p-mail" name="email" type="email" required>
+        </div>
+        <div class="bk-field bk-col-span-2">
+          <label class="bk-label" for="p-brief">Brief</label>
+          <textarea class="bk-textarea" id="p-brief" rows="3" data-bk-autosize placeholder="Scope, timeline, or the URL that hurts to maintain."></textarea>
+        </div>
+        <div class="bk-form-actions bk-form-actions-end bk-col-span-2">
+          <button class="bk-btn bk-btn-primary" type="submit">Send brief</button>
+        </div>
+      </form>
+    </div>
+  </section>
 </main>
 
 <footer class="bk-footer">
   <div class="bk-container">
-  <div class="bk-footer-grid">
-    <div>
-      <p class="bk-footer-title">Hasret &amp; Co</p>
-      <p class="bk-subtle">Ankara · working remotely since before it was fashionable.</p>
+    <div class="bk-footer-bottom">
+      <span>Hasret &amp; Co. — portfolio demo built with Bukalemun tokens.</span>
+      <a class="bk-link" href="./index.html">← Back to gallery</a>
     </div>
-    <div class="bk-footer-links">
-      <p class="bk-footer-title">Studio</p>
-      <a href="#">Work</a><a href="#">People</a><a href="#">Writing</a>
-    </div>
-    <div class="bk-footer-links">
-      <p class="bk-footer-title">Elsewhere</p>
-      <a href="https://github.com/nickzsche/bukalemun">GitHub</a><a href="#">Dribbble</a><a href="#">Mastodon</a>
-    </div>
-  </div>
-  <div class="bk-footer-bottom">
-    <span>A Bukalemun demo — every pixel here is a token.</span>
-    <a class="bk-link" href="./index.html">← Back to the gallery</a>
-  </div>
   </div>
 </footer>
 
-<div class="bk-modal bk-modal-lg" id="work-1" role="dialog" aria-modal="true" aria-labelledby="work-1-t" hidden>
-  <div class="bk-modal-inner">
-    <div class="bk-modal-header">
-      <h2 class="bk-modal-title" id="work-1-t">Kartal Bank</h2>
-      <button class="bk-close" type="button" data-bk-close aria-label="Close"></button>
-    </div>
-    <div class="bk-modal-body">
-      <span class="work-plate work-plate-1"></span>
-      <p class="bk-lead" style="margin-block-start: var(--bk-space-4);">Onboarding, rebuilt</p>
-      <p>Seventeen screens down to four. Drop-off fell by a third in the first month.</p>
-    </div>
-    <div class="bk-modal-footer bk-modal-footer-between">
-      <span class="bk-cluster bk-gap-2"><span class="bk-chip">Case study</span><span class="bk-chip">2025</span></span>
-      <button class="bk-btn bk-btn-primary" type="button" data-bk-close>Close</button>
-    </div>
+<dialog class="bk-modal bk-modal-md" id="case-modal" aria-labelledby="case-title">
+  <div class="bk-modal-header">
+    <h2 class="bk-modal-title" id="case-title">Case study</h2>
+    <button class="bk-close" type="button" data-bk-close aria-label="Close"></button>
   </div>
-</div>
-<div class="bk-modal bk-modal-lg" id="work-2" role="dialog" aria-modal="true" aria-labelledby="work-2-t" hidden>
-  <div class="bk-modal-inner">
-    <div class="bk-modal-header">
-      <h2 class="bk-modal-title" id="work-2-t">Meridian</h2>
-      <button class="bk-close" type="button" data-bk-close aria-label="Close"></button>
-    </div>
-    <div class="bk-modal-body">
-      <span class="work-plate work-plate-2"></span>
-      <p class="bk-lead" style="margin-block-start: var(--bk-space-4);">Design tokens</p>
-      <p>One palette, three products, zero hardcoded hex values left in the codebase.</p>
-    </div>
-    <div class="bk-modal-footer bk-modal-footer-between">
-      <span class="bk-cluster bk-gap-2"><span class="bk-chip">Case study</span><span class="bk-chip">2025</span></span>
-      <button class="bk-btn bk-btn-primary" type="button" data-bk-close>Close</button>
-    </div>
+  <div class="bk-modal-body" style="display: grid; gap: var(--bk-space-3);">
+    <span class="bk-badge bk-badge-primary" id="case-tag" style="justify-self: start;">Product</span>
+    <p class="bk-lead" id="case-sub" style="margin: 0;"></p>
+    <p id="case-body" style="margin: 0; color: var(--bk-text-muted);"></p>
   </div>
-</div>
-<div class="bk-modal bk-modal-lg" id="work-3" role="dialog" aria-modal="true" aria-labelledby="work-3-t" hidden>
-  <div class="bk-modal-inner">
-    <div class="bk-modal-header">
-      <h2 class="bk-modal-title" id="work-3-t">Orta</h2>
-      <button class="bk-close" type="button" data-bk-close aria-label="Close"></button>
-    </div>
-    <div class="bk-modal-body">
-      <span class="work-plate work-plate-3"></span>
-      <p class="bk-lead" style="margin-block-start: var(--bk-space-4);">Editorial system</p>
-      <p>A newsroom template that survives contributors who have never opened a style guide.</p>
-    </div>
-    <div class="bk-modal-footer bk-modal-footer-between">
-      <span class="bk-cluster bk-gap-2"><span class="bk-chip">Case study</span><span class="bk-chip">2025</span></span>
-      <button class="bk-btn bk-btn-primary" type="button" data-bk-close>Close</button>
-    </div>
+  <div class="bk-modal-footer">
+    <button class="bk-btn bk-btn-primary" type="button" data-bk-close>Close</button>
   </div>
-</div>
-<div class="bk-modal bk-modal-lg" id="work-4" role="dialog" aria-modal="true" aria-labelledby="work-4-t" hidden>
-  <div class="bk-modal-inner">
-    <div class="bk-modal-header">
-      <h2 class="bk-modal-title" id="work-4-t">Tuz</h2>
-      <button class="bk-close" type="button" data-bk-close aria-label="Close"></button>
-    </div>
-    <div class="bk-modal-body">
-      <span class="work-plate work-plate-4"></span>
-      <p class="bk-lead" style="margin-block-start: var(--bk-space-4);">Logistics console</p>
-      <p>Dense tables that stay readable at 2am on a warehouse monitor.</p>
-    </div>
-    <div class="bk-modal-footer bk-modal-footer-between">
-      <span class="bk-cluster bk-gap-2"><span class="bk-chip">Case study</span><span class="bk-chip">2025</span></span>
-      <button class="bk-btn bk-btn-primary" type="button" data-bk-close>Close</button>
-    </div>
-  </div>
-</div>
-<div class="bk-modal bk-modal-lg" id="work-5" role="dialog" aria-modal="true" aria-labelledby="work-5-t" hidden>
-  <div class="bk-modal-inner">
-    <div class="bk-modal-header">
-      <h2 class="bk-modal-title" id="work-5-t">Vira</h2>
-      <button class="bk-close" type="button" data-bk-close aria-label="Close"></button>
-    </div>
-    <div class="bk-modal-body">
-      <span class="work-plate work-plate-5"></span>
-      <p class="bk-lead" style="margin-block-start: var(--bk-space-4);">Identity</p>
-      <p>A mark that works at 16 pixels, which is where most of them are actually seen.</p>
-    </div>
-    <div class="bk-modal-footer bk-modal-footer-between">
-      <span class="bk-cluster bk-gap-2"><span class="bk-chip">Case study</span><span class="bk-chip">2025</span></span>
-      <button class="bk-btn bk-btn-primary" type="button" data-bk-close>Close</button>
-    </div>
-  </div>
-</div>
-<div class="bk-modal bk-modal-lg" id="work-6" role="dialog" aria-modal="true" aria-labelledby="work-6-t" hidden>
-  <div class="bk-modal-inner">
-    <div class="bk-modal-header">
-      <h2 class="bk-modal-title" id="work-6-t">Aselsan</h2>
-      <button class="bk-close" type="button" data-bk-close aria-label="Close"></button>
-    </div>
-    <div class="bk-modal-body">
-      <span class="work-plate work-plate-6"></span>
-      <p class="bk-lead" style="margin-block-start: var(--bk-space-4);">Dashboard</p>
-      <p>Realtime telemetry without a single spinner in the critical path.</p>
-    </div>
-    <div class="bk-modal-footer bk-modal-footer-between">
-      <span class="bk-cluster bk-gap-2"><span class="bk-chip">Case study</span><span class="bk-chip">2025</span></span>
-      <button class="bk-btn bk-btn-primary" type="button" data-bk-close>Close</button>
-    </div>
-  </div>
-</div>
+</dialog>
 
 <div data-demo-dock></div>
 
+<script>
+(function () {
+  var CASES = [
+    { title: 'Kartal Bank', tag: 'Product · 2025', sub: 'Onboarding, rebuilt', body: 'Seventeen fragmented screens collapsed into four calm steps. Drop-off fell by 34% in the first month with zero layout regressions.' },
+    { title: 'Meridian', tag: 'Systems · 2025', sub: 'Multi-product token contract', body: 'Unified three separate web products under one semantic token contract with automated contrast checks on every commit.' },
+    { title: 'Orta', tag: 'Brand · 2025', sub: 'Editorial grid system', body: 'A newsroom typography and layout grammar that stays composed even when contributors paste arbitrary markdown.' },
+    { title: 'Tuz Logistics', tag: 'Product · 2024', sub: 'Warehouse telemetry console', body: 'Dense operational tables engineered for 2am shift legibility on low-contrast warehouse monitors.' },
+    { title: 'Vira', tag: 'Brand · 2024', sub: 'Spatial identity', body: 'A geometric mark and typographic system tested at 16px favicon scale before a single billboard was mocked up.' },
+    { title: 'Aselsan', tag: 'Systems · 2024', sub: 'Zero-spinner telemetry', body: 'Optimistic state rendering and dense tabular streaming with sub-16ms frame budgets.' }
+  ];
+
+  document.getElementById('port-bento').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-case]');
+    if (!btn) return;
+    var c = CASES[Number(btn.getAttribute('data-case'))];
+    if (!c) return;
+    document.getElementById('case-title').textContent = c.title;
+    document.getElementById('case-tag').textContent = c.tag;
+    document.getElementById('case-sub').textContent = c.sub;
+    document.getElementById('case-body').textContent = c.body;
+  });
+
+  document.getElementById('port-filter').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-pcat]');
+    if (!btn) return;
+    var cat = btn.getAttribute('data-pcat');
+    document.querySelectorAll('#port-filter [data-pcat]').forEach(function (b) {
+      var on = b === btn;
+      b.classList.toggle('bk-is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('.port-tile').forEach(function (tile) {
+      tile.hidden = cat !== 'all' && tile.getAttribute('data-pcat') !== cat;
+    });
+  });
+
+  document.getElementById('port-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    e.target.reset();
+    if (window.bk) bk.toast({ title: 'Brief received', message: 'We will reply within two working days.', variant: 'success' });
+  });
+})();
+</script>
 </body>
 </html>

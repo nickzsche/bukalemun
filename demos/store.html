@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bukalemun — Store demo</title>
+<meta name="description" content="An editorial e-commerce storefront built from Bukalemun tokens — featured drop hero, filterable product showcase, quick-view modal, and interactive slide-over bag drawer.">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
 <!-- The shipping shape: the framework, then one skin. demo.js pulls the
      other forty-nine in after load, so switching stays instant without
@@ -15,185 +16,550 @@
 <script src="./demo.js"></script>
 <script src="../dist/bukalemun.min.js" defer></script>
 <style>
-  .demo-grid { display: grid; gap: var(--bk-space-5); grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
-  .demo-tile { display: grid; place-items: center; inline-size: 100%; block-size: 12rem; border-radius: var(--bk-radius-md); background: var(--bk-surface-3); color: var(--bk-text-subtle); font-size: var(--bk-text-sm); }
-  .demo-qty { max-inline-size: 6rem; }
+  .shop-ticker {
+    padding: var(--bk-space-2) var(--bk-space-4);
+    background: var(--bk-primary);
+    color: var(--bk-on-primary);
+    font-size: var(--bk-text-xs);
+    text-align: center;
+    letter-spacing: var(--bk-tracking-wide);
+  }
+  .shop-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bk-space-4);
+    padding: var(--bk-space-4) var(--bk-space-6);
+    border-block-end: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    background: var(--bk-surface);
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 40;
+  }
+  .shop-brand {
+    font-family: var(--bk-font-display);
+    font-size: var(--bk-text-xl);
+    font-weight: var(--bk-weight-bold);
+    letter-spacing: var(--bk-tracking-tight);
+    color: var(--bk-text);
+    text-decoration: none;
+  }
+  .shop-nav { display: flex; gap: var(--bk-space-5); font-size: var(--bk-text-sm); }
+  .shop-nav a { color: var(--bk-text-muted); text-decoration: none; }
+  .shop-nav a:hover, .shop-nav a.is-current { color: var(--bk-text); font-weight: var(--bk-weight-semibold); }
+
+  /* Editorial Featured Drop Hero */
+  .shop-drop {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: var(--bk-space-6);
+    padding: var(--bk-space-6) var(--bk-space-6);
+    border-block-end: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    background: var(--bk-bg-subtle);
+    align-items: center;
+  }
+  .shop-stage {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--bk-radius-card);
+    border: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    background: radial-gradient(circle at 50% 35%, var(--bk-primary-soft), var(--bk-surface));
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    padding: var(--bk-space-6);
+  }
+  .shop-stage-tag {
+    position: absolute;
+    inset-block-start: var(--bk-space-4);
+    inset-inline-start: var(--bk-space-4);
+  }
+  .shop-drop-copy {
+    display: grid;
+    gap: var(--bk-space-4);
+    align-content: center;
+  }
+  .shop-drop-copy h1 {
+    margin: 0;
+    font-size: clamp(2rem, 3.6vw, 3.25rem);
+    line-height: var(--bk-leading-tight);
+  }
+  .shop-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--bk-space-3);
+  }
+  .shop-price-now {
+    font-family: var(--bk-font-display);
+    font-size: var(--bk-text-3xl);
+    font-weight: var(--bk-weight-bold);
+  }
+  .shop-price-was {
+    font-size: var(--bk-text-lg);
+    color: var(--bk-text-subtle);
+    text-decoration: line-through;
+  }
+
+  /* Filterable Showcase */
+  .shop-catalog {
+    max-inline-size: var(--bk-container-xl);
+    margin-inline: auto;
+    padding: var(--bk-space-8) var(--bk-space-6);
+    display: grid;
+    gap: var(--bk-space-5);
+  }
+  .shop-catalog-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bk-space-3);
+    padding-block-end: var(--bk-space-4);
+    border-block-end: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+  }
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--bk-space-5);
+  }
+  .shop-product {
+    display: flex;
+    flex-direction: column;
+    background: var(--bk-surface);
+    border: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+    border-radius: var(--bk-radius-card);
+    overflow: hidden;
+    transition: var(--bk-transition);
+  }
+  .shop-product:hover { box-shadow: var(--bk-shadow-md); border-color: var(--bk-border-strong); }
+  .shop-product[hidden] { display: none; }
+  .shop-art {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: var(--bk-surface-2);
+    display: grid;
+    place-items: center;
+    padding: var(--bk-space-5);
+    border-block-end: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+  }
+  .shop-art-badge {
+    position: absolute;
+    inset-block-start: var(--bk-space-3);
+    inset-inline-start: var(--bk-space-3);
+  }
+  .shop-product-body {
+    padding: var(--bk-space-4);
+    display: grid;
+    gap: var(--bk-space-2);
+    flex: 1;
+  }
+  .shop-product-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--bk-space-2);
+  }
+  .shop-product-actions {
+    display: flex;
+    gap: var(--bk-space-2);
+    margin-block-start: auto;
+    padding-block-start: var(--bk-space-2);
+  }
+  .shop-product-actions .bk-btn-primary { flex: 1; }
+
+  .shop-promises {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--bk-space-4);
+    padding: var(--bk-space-5);
+    border-radius: var(--bk-radius-card);
+    background: var(--bk-bg-subtle);
+    border: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+  }
+  .shop-bag-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bk-space-3);
+    padding-block: var(--bk-space-3);
+    border-block-end: var(--bk-border-width) var(--bk-border-style) var(--bk-border);
+  }
+  .shop-bag-qty {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--bk-space-2);
+  }
+
+  @media (max-width: 62rem) {
+    .shop-drop { grid-template-columns: 1fr; }
+    .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .shop-promises { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 40rem) {
+    .shop-grid { grid-template-columns: 1fr; }
+    .shop-nav { display: none; }
+  }
 </style>
 </head>
 <body>
 
-<nav class="bk-navbar bk-navbar-sticky">
-  <a class="bk-navbar-brand" href="#">Attic &amp; Co.</a>
-  <div class="bk-navbar-nav">
-    <a class="bk-nav-link" href="#">Shop</a>
-    <a class="bk-nav-link bk-is-active" href="#">Desk lamps</a>
-    <a class="bk-nav-link" href="#">Journal</a>
-  </div>
-  <div class="bk-navbar-end">
-    <button class="bk-btn bk-btn-outline bk-btn-sm" type="button">
-      Cart <span class="bk-badge bk-badge-primary bk-badge-count">3</span>
-    </button>
-  </div>
-</nav>
+<div class="shop-ticker">Edition 04 — Free workshop shipping over €120 · 2-year hardware guarantee</div>
 
-<main class="bk-container" style="padding-block: var(--bk-space-5);">
-
-  <nav class="bk-breadcrumb" aria-label="Breadcrumb">
-    <a href="#">Home</a>
-    <a href="#">Shop</a>
-    <span>Desk lamps</span>
+<header class="shop-header">
+  <a class="shop-brand" href="./index.html">ATTIC &amp; CO.</a>
+  <nav class="shop-nav" aria-label="Store categories">
+    <a class="is-current" href="#drop">Featured Drop</a>
+    <a href="#catalog">Lighting</a>
+    <a href="#craft">Workshop Notes</a>
   </nav>
+  <button class="bk-btn bk-btn-primary bk-btn-sm" type="button" data-bk-open="#bag-drawer">
+    Bag <span class="bk-badge bk-badge-sm" id="bag-count">1</span>
+  </button>
+</header>
 
-  <div class="demo-grid" style="grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); align-items: start; margin-block: var(--bk-space-5);">
-
-    <div style="display: grid; gap: var(--bk-space-3);">
-      <div class="bk-carousel" data-bk-carousel>
-        <div class="bk-carousel-track">
-          <div class="bk-carousel-slide"><div class="demo-tile" style="block-size: 20rem;">Mubectl — front</div></div>
-          <div class="bk-carousel-slide"><div class="demo-tile" style="block-size: 20rem;">Mubectl — detail</div></div>
-          <div class="bk-carousel-slide"><div class="demo-tile" style="block-size: 20rem;">Mubectl — in situ</div></div>
-        </div>
-      </div>
-      <div class="demo-grid" style="grid-template-columns: repeat(3, 1fr); gap: var(--bk-space-3);">
-        <div class="demo-tile" style="block-size: 5rem;">front</div>
-        <div class="demo-tile" style="block-size: 5rem;">detail</div>
-        <div class="demo-tile" style="block-size: 5rem;">in situ</div>
-      </div>
+<main>
+  <section class="shop-drop" id="drop" aria-label="Featured drop">
+    <div class="shop-stage">
+      <span class="shop-stage-tag bk-badge bk-badge-primary">Drop 04 · Limited Run</span>
+      <svg viewBox="0 0 280 220" width="260" height="205" role="img" aria-label="Mubectl Desk Lamp illustration" style="max-inline-size: 100%; block-size: auto;">
+        <ellipse cx="140" cy="196" rx="76" ry="12" fill="var(--bk-surface-3)"/>
+        <rect x="92" y="182" width="96" height="14" rx="7" fill="var(--bk-text)"/>
+        <path d="M134 182 L110 106 L166 56" fill="none" stroke="var(--bk-text)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="110" cy="106" r="7" fill="var(--bk-primary)"/>
+        <path d="M150 42 L198 68 L178 96 L138 66 Z" fill="var(--bk-primary)" stroke="var(--bk-text)" stroke-width="3"/>
+        <polygon points="178,96 226,184 128,184 148,74" fill="var(--bk-primary)" opacity="0.14"/>
+      </svg>
     </div>
 
-    <div style="display: grid; gap: var(--bk-space-4); align-content: start;">
-      <div style="display: flex; gap: var(--bk-space-2); align-items: center;">
+    <div class="shop-drop-copy">
+      <div style="display: flex; gap: var(--bk-space-2); align-items: center; flex-wrap: wrap;">
         <span class="bk-badge bk-badge-success">In stock</span>
-        <span class="bk-badge">Ships in 2 days</span>
+        <span class="bk-badge bk-badge-warning">★ 4.9 (214)</span>
       </div>
-      <div>
-        <h1 style="margin: 0; font-size: var(--bk-text-3xl);">Mubectl Desk Lamp</h1>
-        <p style="margin: var(--bk-space-1) 0 0; color: var(--bk-text-muted); font-size: var(--bk-text-sm);">
-          <span class="bk-badge bk-badge-warning">4.8</span> 214 reviews · 96% would buy again
-        </p>
-      </div>
-      <div style="display: flex; align-items: baseline; gap: var(--bk-space-3);">
-        <span class="bk-stat-value">42,00</span>
-        <del style="color: var(--bk-text-subtle);">56,00</del>
+      <h1>Mubectl Desk Lamp</h1>
+      <p style="margin: 0; color: var(--bk-text-muted); max-inline-size: 38ch;">
+        Machined friction clutch that holds its angle for a decade. Weighted 1.4 kg steel base,
+        braided cable, and warm 2700K glare-free optics.
+      </p>
+      <div class="shop-price-row">
+        <span class="shop-price-now">€42</span>
+        <span class="shop-price-was">€56</span>
         <span class="bk-badge bk-badge-danger">-25%</span>
       </div>
-      <p class="bk-card-text">A focused pool of warm light with a stem that stays exactly where you
-      bend it. Weighted base, fabric cable, and a switch that clicks like it means it.</p>
 
       <fieldset style="border: 0; padding: 0; margin: 0;">
-        <legend class="bk-label">Colour</legend>
-        <div class="demo-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--bk-space-3);">
-          <label class="bk-choice-card"><input class="bk-check bk-check-radio" type="radio" name="colour" checked><span class="bk-choice-card-title">Sand</span></label>
-          <label class="bk-choice-card"><input class="bk-check bk-check-radio" type="radio" name="colour"><span class="bk-choice-card-title">Ink</span></label>
-          <label class="bk-choice-card"><input class="bk-check bk-check-radio" type="radio" name="colour"><span class="bk-choice-card-title">Clay</span></label>
+        <legend class="bk-label">Finish</legend>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--bk-space-2); margin-block-start: var(--bk-space-2);">
+          <label class="bk-choice-card"><input class="bk-check bk-check-radio" type="radio" name="drop-finish" value="Sand" checked><span class="bk-choice-card-title">Sand</span></label>
+          <label class="bk-choice-card"><input class="bk-check bk-check-radio" type="radio" name="drop-finish" value="Ink"><span class="bk-choice-card-title">Ink</span></label>
+          <label class="bk-choice-card"><input class="bk-check bk-check-radio" type="radio" name="drop-finish" value="Clay"><span class="bk-choice-card-title">Clay</span></label>
         </div>
       </fieldset>
 
-      <div>
-        <span class="bk-label">Quantity</span>
-        <div style="display: flex; gap: var(--bk-space-3); align-items: center; margin-block-start: var(--bk-space-2);">
-          <input class="bk-input demo-qty" type="number" value="1" min="1" max="9">
-          <button class="bk-btn bk-btn-primary" type="button"
-            onclick="bk.toast({ title: 'Added to cart', message: 'Mubectl Desk Lamp x1', variant: 'success' })">Add to cart</button>
-          <button class="bk-btn bk-btn-ghost" type="button"
-            onclick="bk.toast({ title: 'One step closer', message: 'Checkout opens in the full shop.', variant: 'info' })">Buy now</button>
+      <div style="display: flex; gap: var(--bk-space-3); flex-wrap: wrap; align-items: center;">
+        <button class="bk-btn bk-btn-primary bk-btn-lg" type="button" id="drop-add-btn">Add to bag — €42</button>
+        <button class="bk-btn bk-btn-outline bk-btn-lg" type="button" data-bk-open="#quickview-modal">Specs &amp; optics</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="shop-catalog" id="catalog" aria-label="Product catalog">
+    <div class="shop-catalog-bar">
+      <div style="display: flex; flex-wrap: wrap; gap: var(--bk-space-2); align-items: center;" id="shop-cats">
+        <button class="bk-chip bk-chip-clickable bk-is-active" type="button" data-cat="all" aria-pressed="true">All objects (6)</button>
+        <button class="bk-chip bk-chip-clickable" type="button" data-cat="desk" aria-pressed="false">Desk</button>
+        <button class="bk-chip bk-chip-clickable" type="button" data-cat="floor" aria-pressed="false">Floor</button>
+        <button class="bk-chip bk-chip-clickable" type="button" data-cat="portable" aria-pressed="false">Portable</button>
+      </div>
+      <div style="display: flex; align-items: center; gap: var(--bk-space-2);">
+        <label class="bk-subtle bk-text-xs" for="shop-sort">Sort</label>
+        <select class="bk-select bk-select-sm" id="shop-sort" style="inline-size: auto;">
+          <option value="featured">Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="shop-grid" id="shop-grid">
+
+      <article class="shop-product" data-cat="desk" data-price="42" data-name="Mubectl Desk Lamp">
+        <div class="shop-art">
+          <span class="shop-art-badge bk-badge bk-badge-danger bk-badge-sm">-25%</span>
+          <svg viewBox="0 0 140 100" width="120" height="86" aria-hidden="true">
+            <rect x="42" y="82" width="56" height="8" rx="4" fill="var(--bk-text)"/>
+            <path d="M68 82 L56 46 L86 24" fill="none" stroke="var(--bk-text)" stroke-width="5" stroke-linecap="round"/>
+            <polygon points="78,16 108,32 96,48 72,30" fill="var(--bk-primary)"/>
+          </svg>
         </div>
-      </div>
+        <div class="shop-product-body">
+          <div class="shop-product-top"><strong>Mubectl Desk Lamp</strong><strong class="bk-numeric">€42</strong></div>
+          <p class="bk-card-text bk-text-xs">2700K friction-clutch task lamp · CRI 92</p>
+          <div class="shop-product-actions">
+            <button class="bk-btn bk-btn-primary bk-btn-sm" type="button" data-add-item="Mubectl Desk Lamp" data-add-price="42">Add to bag</button>
+            <button class="bk-btn bk-btn-ghost bk-btn-sm" type="button" data-bk-open="#quickview-modal">Details</button>
+          </div>
+        </div>
+      </article>
 
-      <ul class="bk-list-group" style="margin-block-start: var(--bk-space-2);">
-        <li class="bk-list-item"><span class="bk-list-item-body">Free shipping over 200,00</span></li>
-        <li class="bk-list-item"><span class="bk-list-item-body">2-year warranty, no small print</span></li>
-        <li class="bk-list-item"><span class="bk-list-item-body">30-day returns, we pay the label</span></li>
-      </ul>
-    </div>
-  </div>
+      <article class="shop-product" data-cat="desk" data-price="29" data-name="Clampmate Clip">
+        <div class="shop-art">
+          <span class="shop-art-badge bk-badge bk-badge-sm">Bestseller</span>
+          <svg viewBox="0 0 140 100" width="120" height="86" aria-hidden="true">
+            <rect x="30" y="70" width="24" height="16" rx="3" fill="var(--bk-text)"/>
+            <path d="M42 70 Q50 26 92 34" fill="none" stroke="var(--bk-text)" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="96" cy="36" r="14" fill="var(--bk-secondary)"/>
+          </svg>
+        </div>
+        <div class="shop-product-body">
+          <div class="shop-product-top"><strong>Clampmate Clip</strong><strong class="bk-numeric">€29</strong></div>
+          <p class="bk-card-text bk-text-xs">Spring-jaw shelf lamp · 320 lm warm spot</p>
+          <div class="shop-product-actions">
+            <button class="bk-btn bk-btn-primary bk-btn-sm" type="button" data-add-item="Clampmate Clip" data-add-price="29">Add to bag</button>
+          </div>
+        </div>
+      </article>
 
-  <div class="bk-tabs" data-bk-tabs style="margin-block: var(--bk-space-8);">
-    <div class="bk-tablist bk-tablist-boxed" role="tablist">
-      <button class="bk-tab bk-is-active" type="button" data-bk-panel="#tab-desc">Description</button>
-      <button class="bk-tab" type="button" data-bk-panel="#tab-specs">Specs</button>
-      <button class="bk-tab" type="button" data-bk-panel="#tab-reviews">Reviews</button>
+      <article class="shop-product" data-cat="floor" data-price="74" data-name="Longstem Floor">
+        <div class="shop-art">
+          <span class="shop-art-badge bk-badge bk-badge-primary bk-badge-sm">New</span>
+          <svg viewBox="0 0 140 100" width="120" height="86" aria-hidden="true">
+            <rect x="52" y="84" width="36" height="6" rx="3" fill="var(--bk-text)"/>
+            <line x1="70" y1="84" x2="70" y2="24" stroke="var(--bk-text)" stroke-width="4"/>
+            <path d="M44 26 Q70 8 96 26 Z" fill="var(--bk-primary)"/>
+          </svg>
+        </div>
+        <div class="shop-product-body">
+          <div class="shop-product-top"><strong>Longstem Floor</strong><strong class="bk-numeric">€74</strong></div>
+          <p class="bk-card-text bk-text-xs">152 cm spun-aluminium shade · Foot dimmer</p>
+          <div class="shop-product-actions">
+            <button class="bk-btn bk-btn-primary bk-btn-sm" type="button" data-add-item="Longstem Floor" data-add-price="74">Add to bag</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="shop-product" data-cat="portable" data-price="18" data-name="Pocketglow Mini">
+        <div class="shop-art">
+          <span class="shop-art-badge bk-badge bk-badge-success bk-badge-sm">USB-C</span>
+          <svg viewBox="0 0 140 100" width="120" height="86" aria-hidden="true">
+            <rect x="54" y="28" width="32" height="54" rx="14" fill="var(--bk-secondary)"/>
+            <rect x="60" y="36" width="20" height="24" rx="8" fill="var(--bk-surface)"/>
+          </svg>
+        </div>
+        <div class="shop-product-body">
+          <div class="shop-product-top"><strong>Pocketglow Mini</strong><strong class="bk-numeric">€18</strong></div>
+          <p class="bk-card-text bk-text-xs">18-hour battery lantern · 3 dimming steps</p>
+          <div class="shop-product-actions">
+            <button class="bk-btn bk-btn-primary bk-btn-sm" type="button" data-add-item="Pocketglow Mini" data-add-price="18">Add to bag</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="shop-product" data-cat="floor" data-price="112" data-name="Arcus Reading">
+        <div class="shop-art">
+          <svg viewBox="0 0 140 100" width="120" height="86" aria-hidden="true">
+            <rect x="34" y="82" width="30" height="8" rx="4" fill="var(--bk-text)"/>
+            <path d="M49 82 C49 20 96 20 100 42" fill="none" stroke="var(--bk-text)" stroke-width="4"/>
+            <ellipse cx="100" cy="48" rx="16" ry="10" fill="var(--bk-primary)"/>
+          </svg>
+        </div>
+        <div class="shop-product-body">
+          <div class="shop-product-top"><strong>Arcus Reading</strong><strong class="bk-numeric">€112</strong></div>
+          <p class="bk-card-text bk-text-xs">Cantilevered steel arc · Cast-iron foot</p>
+          <div class="shop-product-actions">
+            <button class="bk-btn bk-btn-primary bk-btn-sm" type="button" data-add-item="Arcus Reading" data-add-price="112">Add to bag</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="shop-product" data-cat="portable" data-price="34" data-name="Lantern 02">
+        <div class="shop-art">
+          <svg viewBox="0 0 140 100" width="120" height="86" aria-hidden="true">
+            <path d="M56 32 Q70 14 84 32" fill="none" stroke="var(--bk-text)" stroke-width="3"/>
+            <rect x="48" y="32" width="44" height="50" rx="8" fill="var(--bk-primary)" opacity="0.85"/>
+            <rect x="54" y="42" width="32" height="28" rx="4" fill="var(--bk-surface)"/>
+          </svg>
+        </div>
+        <div class="shop-product-body">
+          <div class="shop-product-top"><strong>Lantern 02</strong><strong class="bk-numeric">€34</strong></div>
+          <p class="bk-card-text bk-text-xs">Weather-sealed IP54 · Warm candle mode</p>
+          <div class="shop-product-actions">
+            <button class="bk-btn bk-btn-primary bk-btn-sm" type="button" data-add-item="Lantern 02" data-add-price="34">Add to bag</button>
+          </div>
+        </div>
+      </article>
+
     </div>
 
-    <div id="tab-desc" class="bk-tabpanel" style="padding-block: var(--bk-space-4);">
-      <p class="bk-card-text">The Mubectl started as a workshop favour: a lamp that could survive a
-      maker space. The joint is a friction clutch, not a spring, so it holds its angle for years.
-      The diffuser spreads 2700K light wide enough to kill glare on screens but tight enough to
-      read a paperback by.</p>
+    <div class="shop-promises" id="craft">
+      <div><strong>Repairable hardware</strong><p class="bk-card-text bk-text-xs" style="margin: var(--bk-space-1) 0 0;">Standard Torx fasteners, replaceable LED modules, zero glued enclosures.</p></div>
+      <div><strong>Honest photometry</strong><p class="bk-card-text bk-text-xs" style="margin: var(--bk-space-1) 0 0;">CRI 92+ warm 2700K bins measured in our workshop before packing.</p></div>
+      <div><strong>30-day home trial</strong><p class="bk-card-text bk-text-xs" style="margin: var(--bk-space-1) 0 0;">Live with it on your desk. Return shipping is on us if it doesn't click.</p></div>
     </div>
-    <div id="tab-specs" class="bk-tabpanel" hidden style="padding-block: var(--bk-space-4);">
-      <table class="bk-table bk-table-compact bk-table-borderless">
-        <tbody>
-          <tr><td>Light</td><td>2700K, 480 lm, CRI 92</td></tr>
-          <tr><td>Height</td><td>38–54 cm, friction joint</td></tr>
-          <tr><td>Cable</td><td>1.8 m braided fabric</td></tr>
-          <tr><td>Base</td><td>1.4 kg weighted steel</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div id="tab-reviews" class="bk-tabpanel" hidden style="padding-block: var(--bk-space-4); display: grid; gap: var(--bk-space-4);">
-      <figure class="bk-testimonial bk-testimonial-quiet">
-        <blockquote class="bk-testimonial-quote">Bought one for my desk, then two more for the studio.
-        The switch click alone is worth the money.</blockquote>
-        <figcaption class="bk-testimonial-author">
-          <span class="bk-avatar bk-avatar-primary">SB</span>
-          <span class="bk-testimonial-meta">
-            <span class="bk-testimonial-name">Selin B.</span>
-            <span class="bk-testimonial-role">Verified buyer</span>
-          </span>
-        </figcaption>
-      </figure>
-      <figure class="bk-testimonial bk-testimonial-quiet">
-        <blockquote class="bk-testimonial-quote">Held its angle through two house moves and one cat.
-        The cat is fine, by the way.</blockquote>
-        <figcaption class="bk-testimonial-author">
-          <span class="bk-avatar">JT</span>
-          <span class="bk-testimonial-meta">
-            <span class="bk-testimonial-name">Jonas T.</span>
-            <span class="bk-testimonial-role">Verified buyer</span>
-          </span>
-        </figcaption>
-      </figure>
-    </div>
-  </div>
-
-  <h2>You may also break these</h2>
-  <div class="demo-grid" style="margin-block-start: var(--bk-space-5);">
-    <div class="bk-card">
-      <div class="demo-tile" style="border-radius: 0;">Clip lamp</div>
-      <div class="bk-card-body">
-        <h3 class="bk-card-title">Clampmate</h3>
-        <p class="bk-card-text"><strong>29,00</strong> · 12 reviews</p>
-        <button class="bk-btn bk-btn-sm bk-btn-ghost" type="button">View</button>
-      </div>
-    </div>
-    <div class="bk-card">
-      <div class="demo-tile" style="border-radius: 0;">Floor lamp</div>
-      <div class="bk-card-body">
-        <h3 class="bk-card-title">Longstem</h3>
-        <p class="bk-card-text"><strong>74,00</strong> · 31 reviews</p>
-        <button class="bk-btn bk-btn-sm bk-btn-ghost" type="button">View</button>
-      </div>
-    </div>
-    <div class="bk-card">
-      <div class="demo-tile" style="border-radius: 0;">Portable</div>
-      <div class="bk-card-body">
-        <h3 class="bk-card-title">Pocketglow</h3>
-        <p class="bk-card-text"><strong>18,00</strong> · 57 reviews</p>
-        <button class="bk-btn bk-btn-sm bk-btn-ghost" type="button">View</button>
-      </div>
-    </div>
-  </div>
-
+  </section>
 </main>
 
 <footer class="bk-footer">
   <div class="bk-container">
-  <div class="bk-footer-bottom">Attic &amp; Co. — demo shop, built entirely with Bukalemun.</div>
+    <div class="bk-footer-bottom">
+      <span>Attic &amp; Co. — editorial storefront demo built with Bukalemun tokens.</span>
+      <a class="bk-link" href="./index.html">← Back to gallery</a>
+    </div>
   </div>
 </footer>
 
+<dialog id="bag-drawer" class="bk-drawer bk-drawer-end">
+  <div class="bk-drawer-header">
+    <strong>Your bag</strong>
+    <button class="bk-close" type="button" data-bk-close aria-label="Close bag"></button>
+  </div>
+  <div class="bk-drawer-body" id="bag-items"></div>
+  <div class="bk-drawer-footer" style="display: grid; gap: var(--bk-space-3);">
+    <div style="display: flex; justify-content: space-between; font-weight: var(--bk-weight-bold);">
+      <span>Subtotal</span>
+      <span class="bk-numeric" id="bag-subtotal">€42</span>
+    </div>
+    <button class="bk-btn bk-btn-primary" type="button" id="bag-checkout">Checkout</button>
+  </div>
+</dialog>
+
+<dialog id="quickview-modal" class="bk-modal bk-modal-md">
+  <div class="bk-modal-header">
+    <h2 class="bk-modal-title">Mubectl Desk Lamp — Specs</h2>
+    <button class="bk-close" type="button" data-bk-close aria-label="Close"></button>
+  </div>
+  <div class="bk-modal-body">
+    <table class="bk-table bk-table-compact bk-table-borderless">
+      <tbody>
+        <tr><td>Optics</td><td>2700K · 480 lm · CRI 92 · flicker-free</td></tr>
+        <tr><td>Articulation</td><td>38–54 cm machined friction clutch</td></tr>
+        <tr><td>Cable</td><td>1.8 m braided linen cord with inline click switch</td></tr>
+        <tr><td>Base</td><td>1.4 kg powder-coated steel</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="bk-modal-footer">
+    <button class="bk-btn bk-btn-primary" type="button" data-bk-close>Close</button>
+  </div>
+</dialog>
+
 <div data-demo-dock></div>
 
+<script>
+(function () {
+  var bag = [{ name: 'Mubectl Desk Lamp (Sand)', price: 42, qty: 1 }];
+  var bagCount = document.getElementById('bag-count');
+  var bagItems = document.getElementById('bag-items');
+  var bagSub = document.getElementById('bag-subtotal');
+
+  function renderBag() {
+    var totalQty = 0;
+    var subtotal = 0;
+    bagItems.textContent = '';
+    if (!bag.length) {
+      var p = document.createElement('p');
+      p.className = 'bk-subtle';
+      p.textContent = 'Your bag is empty. Add an object from the catalog.';
+      bagItems.appendChild(p);
+    } else {
+      bag.forEach(function (item, idx) {
+        totalQty += item.qty;
+        subtotal += item.price * item.qty;
+        var row = document.createElement('div');
+        row.className = 'shop-bag-item';
+
+        var left = document.createElement('div');
+        var title = document.createElement('strong');
+        title.textContent = item.name;
+        var meta = document.createElement('div');
+        meta.className = 'bk-subtle bk-text-xs';
+        meta.textContent = '€' + item.price + ' each';
+        left.appendChild(title);
+        left.appendChild(meta);
+
+        var right = document.createElement('div');
+        right.className = 'shop-bag-qty';
+        var minus = document.createElement('button');
+        minus.className = 'bk-btn bk-btn-xs bk-btn-outline';
+        minus.type = 'button';
+        minus.textContent = '−';
+        minus.addEventListener('click', function () {
+          item.qty--;
+          if (item.qty <= 0) bag.splice(idx, 1);
+          renderBag();
+        });
+        var qty = document.createElement('span');
+        qty.className = 'bk-numeric bk-text-sm';
+        qty.textContent = String(item.qty);
+        var plus = document.createElement('button');
+        plus.className = 'bk-btn bk-btn-xs bk-btn-outline';
+        plus.type = 'button';
+        plus.textContent = '+';
+        plus.addEventListener('click', function () { item.qty++; renderBag(); });
+
+        right.appendChild(minus);
+        right.appendChild(qty);
+        right.appendChild(plus);
+        row.appendChild(left);
+        row.appendChild(right);
+        bagItems.appendChild(row);
+      });
+    }
+    bagCount.textContent = String(totalQty);
+    bagSub.textContent = '€' + subtotal;
+  }
+
+  function addItem(name, price) {
+    var existing = bag.find(function (i) { return i.name === name; });
+    if (existing) existing.qty++;
+    else bag.push({ name: name, price: price, qty: 1 });
+    renderBag();
+    if (window.bk) bk.toast({ title: 'Added to bag', message: name + ' (€' + price + ')', variant: 'success' });
+  }
+
+  document.getElementById('drop-add-btn').addEventListener('click', function () {
+    var checked = document.querySelector('input[name="drop-finish"]:checked');
+    var finish = checked ? checked.value : 'Sand';
+    addItem('Mubectl Desk Lamp (' + finish + ')', 42);
+  });
+
+  document.getElementById('shop-grid').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-add-item]');
+    if (!btn) return;
+    addItem(btn.getAttribute('data-add-item'), Number(btn.getAttribute('data-add-price')));
+  });
+
+  document.getElementById('shop-cats').addEventListener('click', function (e) {
+    var chip = e.target.closest('[data-cat]');
+    if (!chip) return;
+    var cat = chip.getAttribute('data-cat');
+    document.querySelectorAll('#shop-cats [data-cat]').forEach(function (c) {
+      var on = c === chip;
+      c.classList.toggle('bk-is-active', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('.shop-product').forEach(function (card) {
+      card.hidden = cat !== 'all' && card.getAttribute('data-cat') !== cat;
+    });
+  });
+
+  document.getElementById('shop-sort').addEventListener('change', function (e) {
+    var grid = document.getElementById('shop-grid');
+    var items = [].slice.call(grid.querySelectorAll('.shop-product'));
+    var mode = e.target.value;
+    if (mode === 'price-asc') items.sort(function (a, b) { return Number(a.dataset.price) - Number(b.dataset.price); });
+    else if (mode === 'price-desc') items.sort(function (a, b) { return Number(b.dataset.price) - Number(a.dataset.price); });
+    items.forEach(function (el) { grid.appendChild(el); });
+  });
+
+  document.getElementById('bag-checkout').addEventListener('click', function () {
+    document.getElementById('bag-drawer').close();
+    if (window.bk) bk.toast({ title: 'Order preview ready', message: 'Demo checkout — subtotal ' + bagSub.textContent, variant: 'info' });
+  });
+
+  renderBag();
+})();
+</script>
 </body>
 </html>
